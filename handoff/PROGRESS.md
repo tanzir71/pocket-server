@@ -5,7 +5,7 @@ Update this at the end of every milestone, and commit it in the same commit as t
 | Milestone | Status | Commit | Notes |
 |---|---|---|---|
 | M0 One public repo | done with blockers | m0 | Fresh public repo (638 KB .git), cloudflared-2026.8.3-ps1 / v1.0.0 / v1.1.0 releases uploaded, Pages live on /docs, legacy repos archived private. Signing key not found on disk. |
-| M1 New HTTP core | not started | | |
+| M1 New HTTP core | done | m1 | Implemented http/ core (HttpServer, Connection, Request, Response, ChunkedInputStream, Router, AuthGate, FileHandler, ListingHandler, Pages, Mime, ShareStorage, FileStorage, SafStorage, MiniJson) and PasswordHasher; swapped ServerService off LanHttpServer; all JVM tests & lint green. |
 | M2 Visitor web and file features | not started | | |
 | M3 Data model and new app UI | not started | | |
 | M4 Reach | not started | | |

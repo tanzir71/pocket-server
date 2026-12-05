@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{shareName}}</title>
+  <link rel="stylesheet" href="{{staticBase}}/app.css">
+</head>
+<body>
+  <main class="ps-shell-center">
+    <section class="ps-auth-col">
+      <div class="ps-lock-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="ps-title-l">{{shareName}}</h1>
+      <p class="ps-body-s">Shared from {{ownerLabel}}. Enter the password from your pass.</p>
+      <form method="post" action="/_ps/login">
+        <input type="hidden" name="next" value="{{next}}">
+        <label class="ps-label" for="ps-password">Password</label>
+        <input class="ps-input-secret" id="ps-password" name="password" type="password" autocomplete="current-password" required autofocus {{{disabledAttr}}}>
+        {{{helperBlock}}}
+        <button class="ps-btn-primary ps-btn-full" type="submit" {{{disabledAttr}}}>Open</button>
+      </form>
+    </section>
+    <footer class="ps-auth-footer">
+      <span class="ps-led-live" aria-hidden="true"></span>
+      <span>Served from an Android phone by Pocket Server</span>
+    </footer>
+  </main>
+</body>
+</html>

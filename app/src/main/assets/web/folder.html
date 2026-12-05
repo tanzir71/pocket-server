@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ps-csrf" content="{{csrf}}">
+  <title>{{shareName}}</title>
+  <link rel="stylesheet" href="{{staticBase}}/app.css">
+</head>
+<body>
+  <header class="ps-header">
+    <div class="ps-header-brand">
+      <h1 class="ps-title-m">{{shareName}}</h1>
+      <span class="ps-owner-meta">from {{ownerLabel}}</span>
+    </div>
+  </header>
+  <div class="ps-toolbar">
+    <nav class="ps-breadcrumbs" aria-label="Folder path">{{{breadcrumb}}}</nav>
+    <span class="ps-summary">{{summary}}</span>
+  </div>
+  <main class="ps-table-wrap">
+    <table class="ps-table">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col" class="ps-kind">Kind</th>
+          <th scope="col" class="ps-size">Size</th>
+          <th scope="col" class="ps-mod">Modified</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{{rows}}}
+      </tbody>
+    </table>
+  </main>
+  <footer class="ps-footer">
+    <span>{{summary}}</span>
+    <span>Served by Pocket Server</span>
+  </footer>
+</body>
+</html>

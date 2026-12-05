@@ -22,6 +22,16 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 import androidx.documentfile.provider.DocumentFile;
 
+import dev.tanzir.pocketserver.data.PasswordHasher;
+import dev.tanzir.pocketserver.http.AssetProvider;
+import dev.tanzir.pocketserver.http.AuthGate;
+import dev.tanzir.pocketserver.http.HttpServer;
+import dev.tanzir.pocketserver.http.Pages;
+import dev.tanzir.pocketserver.http.Router;
+import dev.tanzir.pocketserver.http.SafStorage;
+import dev.tanzir.pocketserver.http.ShareDescriptor;
+
+import java.io.File;
 import java.util.LinkedHashMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -136,12 +146,23 @@ public final class ServerService extends Service {
         for (SiteConfig site : desiredSites) {
             if (!site.enabled || runningSites.containsKey(site.id)) continue;
             try {
-                DocumentFile root = DocumentFile.fromTreeUri(this, Uri.parse(site.treeUri));
+                Uri treeUri = Uri.parse(site.treeUri);
+                DocumentFile root = DocumentFile.fromTreeUri(this, treeUri);
                 if (root == null || !root.exists() || !root.isDirectory()) {
                     throw new IllegalStateException("Folder access was lost. Edit the site and choose its folder again.");
                 }
-                LanHttpServer server = new LanHttpServer(
-                        this, root, site.port, site.password, site.uploadsAllowed, site.name);
+                PasswordHasher.HashResult hashed = site.password.isEmpty()
+                        ? new PasswordHasher.HashResult("", "")
+                        : PasswordHasher.hash(site.password);
+                ShareDescriptor descriptor = ShareDescriptor.folder(
+                        site.id, site.name, "", hashed.saltBase64(), hashed.hashBase64(),
+                        site.uploadsAllowed, false);
+                SafStorage storage = new SafStorage(this, treeUri, site.folderName);
+                File sessionsDir = new File(getFilesDir(), "sessions");
+                AuthGate authGate = new AuthGate(descriptor, sessionsDir);
+                Pages pages = new Pages(AssetProvider.forAndroid(this));
+                Router router = new Router(descriptor, storage, authGate, pages);
+                HttpServer server = new HttpServer(site.port, router);
                 server.start();
                 runningSites.put(site.id, new RunningSite(site, server));
             } catch (Exception exception) {
@@ -340,5 +361,5 @@ public final class ServerService extends Service {
         return value == null || value.isBlank() ? fallback : value;
     }
 
-    private record RunningSite(SiteConfig config, LanHttpServer server) {}
+    private record RunningSite(SiteConfig config, HttpServer server) {}
 }
