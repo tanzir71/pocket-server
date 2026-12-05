@@ -23,8 +23,8 @@ fi
 
 built_at="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 python_bin=""
-for cand in python3 python; do
-  if command -v "$cand" >/dev/null 2>&1; then
+for cand in python3 python /c/Python313/python.exe /c/Python312/python.exe; do
+  if command -v "$cand" >/dev/null 2>&1 && "$cand" --version >/dev/null 2>&1; then
     python_bin="$cand"
     break
   fi
