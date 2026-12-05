@@ -1,0 +1,136 @@
+import java.security.MessageDigest
+import java.util.Properties
+
+plugins {
+    id 'com.android.application'
+}
+
+def generatedNoticesDirectory = file("$buildDir/generated/thirdPartyNotices")
+def generateThirdPartyNotices = tasks.register('generateThirdPartyNotices', Copy) {
+    from rootProject.file('THIRD_PARTY_NOTICES.md')
+    into generatedNoticesDirectory
+}
+
+def verifyCloudflared = tasks.register('verifyCloudflared') {
+    def checksumsFile = rootProject.file('cloudflared-android/checksums.txt')
+    inputs.file(checksumsFile)
+    doLast {
+        if (!checksumsFile.exists()) {
+            throw new GradleException('Run scripts/fetch-cloudflared.sh first')
+        }
+        checksumsFile.readLines().each { line ->
+            def trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith('#')) {
+                return
+            }
+            def parts = trimmed.split(/\s+/, 2)
+            if (parts.length != 2) {
+                throw new GradleException("Invalid checksum entry: $trimmed")
+            }
+            def expectedHash = parts[0].toLowerCase(Locale.ROOT)
+            def relPath = parts[1].replaceFirst(/^\*/, '')
+            def binFile = rootProject.file(relPath)
+            if (!binFile.exists()) {
+                throw new GradleException('Run scripts/fetch-cloudflared.sh first')
+            }
+            def digest = MessageDigest.getInstance('SHA-256')
+            binFile.withInputStream { is ->
+                byte[] buf = new byte[65536]
+                int n
+                while ((n = is.read(buf)) > 0) {
+                    digest.update(buf, 0, n)
+                }
+            }
+            def actualHash = digest.digest().collect { String.format('%02x', it) }.join('')
+            if (actualHash != expectedHash) {
+                throw new GradleException("Checksum mismatch for $relPath. Run scripts/fetch-cloudflared.sh first")
+            }
+        }
+    }
+}
+
+def signingProperties = new Properties()
+def signingPropertiesFile = rootProject.file('keystore.properties')
+if (signingPropertiesFile.exists()) {
+    signingPropertiesFile.withInputStream { signingProperties.load(it) }
+}
+
+android {
+    namespace 'dev.tanzir.pocketserver'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'io.github.tanzir71.pocketserver'
+        minSdk 24
+        targetSdk 37
+        versionCode 2
+        versionName '1.1.0'
+
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        vectorDrawables.useSupportLibrary = true
+    }
+
+    signingConfigs {
+        release {
+            if (signingPropertiesFile.exists()) {
+                storeFile rootProject.file(signingProperties['storeFile'])
+                storePassword signingProperties['storePassword']
+                keyAlias signingProperties['keyAlias']
+                keyPassword signingProperties['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-debug'
+        }
+    }
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+        viewBinding true
+    }
+
+    sourceSets {
+        main.assets.srcDir generatedNoticesDirectory
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += ['**/libcloudflared.so']
+        }
+    }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn generateThirdPartyNotices
+    dependsOn verifyCloudflared
+}
+
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.activity:activity:1.11.0'
+    implementation 'androidx.core:core:1.17.0'
+    implementation 'androidx.documentfile:documentfile:1.1.0'
+    implementation 'com.google.android.material:material:1.13.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
+}

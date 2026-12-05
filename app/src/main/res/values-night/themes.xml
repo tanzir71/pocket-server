@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PocketServer" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/mint_500</item>
+        <item name="colorOnPrimary">@color/green_900</item>
+        <item name="colorPrimaryContainer">@color/green_800</item>
+        <item name="colorOnPrimaryContainer">@color/mint_200</item>
+        <item name="colorSecondary">@color/mint_500</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@color/green_900</item>
+        <item name="android:navigationBarColor">@color/green_900</item>
+    </style>
+</resources>

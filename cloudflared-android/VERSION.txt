@@ -1,0 +1,16 @@
+cloudflared 2026.8.3-pocketserver.1
+
+Official upstream tag:
+https://github.com/cloudflare/cloudflared/releases/tag/2026.8.3
+Pinned source commit:
+fe70e951a3c52d92abf9f6c4248e32937b2f42fc
+
+Pocket Server modification:
+- cmd/cloudflared/pocket_android_dns.go supplies Android's active resolver.
+- Rebuild with scripts/Build-Cloudflared.ps1.
+
+Packaged ABI SHA-256:
+- arm64-v8a: 4f25973df60a125318de02b5fc932d0247f506b0d89e2d241f8004f02b89d77e
+- armeabi-v7a: ad9c1249a330a14459e9cc3e8dcd9479157c51f63636537c5a4b40e7fe4c61ee
+- x86: cd563a51c83632999bbd210af2e643590624fb677dab2a729ccfa1c06e2c0591
+- x86_64: e4cdeb12b32b6579a926257b4d4aa2ff029984754ccae5e85d9a7842000f9ab8

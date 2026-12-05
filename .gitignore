@@ -1,0 +1,14 @@
+.gradle/
+.idea/
+local.properties
+keystore.properties
+.secrets/
+**/build/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+release-output/
+app/src/main/jniLibs/*/libcloudflared.so
+*.jks
+*.keystore
