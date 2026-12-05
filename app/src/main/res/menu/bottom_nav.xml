@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_shares"
+        android:icon="@drawable/ic_folder"
+        android:title="@string/nav_shares" />
+    <item
+        android:id="@+id/nav_reach"
+        android:icon="@drawable/ic_globe"
+        android:title="@string/nav_reach" />
+    <item
+        android:id="@+id/nav_health"
+        android:icon="@drawable/ic_battery"
+        android:title="@string/nav_health" />
+</menu>

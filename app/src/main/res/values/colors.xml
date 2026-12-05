@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="green_900">#0D3B2E</color>
-    <color name="green_800">#145542</color>
-    <color name="mint_500">#52D3A4</color>
-    <color name="mint_200">#A8F0D5</color>
-    <color name="cream_50">#F7FAF7</color>
-    <color name="ink_900">#16201C</color>
-    <color name="ink_600">#52605A</color>
-    <color name="line">#D8E3DD</color>
-    <color name="white">#FFFFFF</color>
-    <color name="red_600">#B3261E</color>
+    <color name="ps_bg">#EDF0EE</color>
+    <color name="ps_surface">#FFFFFF</color>
+    <color name="ps_surface_sunken">#E2E7E4</color>
+    <color name="ps_line">#CBD3CF</color>
+    <color name="ps_ink">#1B211F</color>
+    <color name="ps_ink_muted">#5C6863</color>
+    <color name="ps_primary">#1E5A48</color>
+    <color name="ps_on_primary">#FFFFFF</color>
+    <color name="ps_primary_soft">#D6E7DF</color>
+    <color name="ps_lamp">#2FD18B</color>
+    <color name="ps_lamp_halo">#472FD18B</color>
+    <color name="ps_amber">#8A5A12</color>
+    <color name="ps_amber_soft">#F6E7CF</color>
+    <color name="ps_brick">#B8432F</color>
+    <color name="ps_pass">#1E5A48</color>
+    <color name="ps_on_pass">#F2F7F4</color>
+    <color name="ps_standby">#000000</color>
+    <color name="ps_white">#FFFFFF</color>
+
+    <!-- Kept for adaptive launcher icon compatibility -->
+    <color name="pine_950">#1E5A48</color>
+    <color name="mint_500">#1E5A48</color>
 </resources>

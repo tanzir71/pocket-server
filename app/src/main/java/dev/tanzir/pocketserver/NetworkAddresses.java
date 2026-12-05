@@ -9,11 +9,11 @@ import java.net.NetworkInterface;
 import java.util.Collections;
 import java.util.Locale;
 
-final class NetworkAddresses {
+public final class NetworkAddresses {
     private NetworkAddresses() {}
 
     @Nullable
-    static String findLanAddress() {
+    public static String findLanAddress() {
         try {
             for (NetworkInterface network : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!network.isUp() || network.isLoopback() || isTailscaleInterface(network)) continue;
@@ -29,7 +29,7 @@ final class NetworkAddresses {
     }
 
     @Nullable
-    static String findTailscaleAddress() {
+    public static String findTailscaleAddress() {
         try {
             for (NetworkInterface network : Collections.list(NetworkInterface.getNetworkInterfaces())) {
                 if (!network.isUp() || network.isLoopback()) continue;
@@ -42,13 +42,13 @@ final class NetworkAddresses {
         return null;
     }
 
-    static String httpUrl(String address, int port) {
+    public static String httpUrl(String address, int port) {
         if (address == null || address.isBlank()) return "";
         String host = address.contains(":") ? "[" + address + "]" : address;
         return "http://" + host + ":" + port + "/";
     }
 
-    static boolean isTailscaleAddress(InetAddress address) {
+    public static boolean isTailscaleAddress(InetAddress address) {
         byte[] bytes = address.getAddress();
         if (address instanceof Inet4Address && bytes.length == 4) {
             int first = bytes[0] & 0xff;

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/ps_surface"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="20dp"
+    android:paddingBottom="28dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/send_pass"
+        android:textAppearance="@style/TextAppearance.PS.TitleL" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/send_pass_intro"
+        android:textAppearance="@style/TextAppearance.PS.BodyS" />
+
+    <!-- Three tiles -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/tilePassImage"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_sunken_tile"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="76dp"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_qr" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/pass_image"
+                android:textAppearance="@style/TextAppearance.PS.Label" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tileCopyAddress"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="3dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_sunken_tile"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="76dp"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_copy" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/copy_address"
+                android:textAppearance="@style/TextAppearance.PS.Label" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tilePrintPass"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_sunken_tile"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:minHeight="76dp"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_download" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/print_pass"
+                android:textAppearance="@style/TextAppearance.PS.Label" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginVertical="20dp"
+        android:background="@color/ps_line" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/new_guest_link"
+        android:textAppearance="@style/TextAppearance.PS.TitleM" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="@string/stops_working_after"
+        android:textAppearance="@style/TextAppearance.PS.Caption" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/guestExpiryChips"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip1Hour"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1 hour" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip1Day"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="1 day" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip7Days"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="7 days" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chip10Downloads"
+            style="@style/Widget.Material3.Chip.Filter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="10 downloads" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <dev.tanzir.pocketserver.ui.widget.ToggleRowView
+        android:id="@+id/guestUploadOnlyToggle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:id="@+id/guestLinkPreview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_sunken_tile"
+        android:ellipsize="middle"
+        android:maxLines="1"
+        android:padding="12dp"
+        android:textAppearance="@style/TextAppearance.PS.CodeAddress" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/createGuestLinkBtn"
+        style="@style/Widget.PS.Button.Primary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/create_copy_link"
+        app:icon="@drawable/ic_link" />
+</LinearLayout>

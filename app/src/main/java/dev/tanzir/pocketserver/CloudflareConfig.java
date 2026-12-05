@@ -10,14 +10,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-final class CloudflareConfig {
-    final boolean enabled;
-    final String accountId;
-    final String zoneId;
-    final String zoneName;
-    final String tunnelName;
-    final String tunnelId;
-    final List<String> managedHostnames;
+public final class CloudflareConfig {
+    public final boolean enabled;
+    public final String accountId;
+    public final String zoneId;
+    public final String zoneName;
+    public final String tunnelName;
+    public final String tunnelId;
+    public final List<String> managedHostnames;
 
     CloudflareConfig(boolean enabled, String accountId, String zoneId, String zoneName,
                      String tunnelName, String tunnelId, List<String> managedHostnames) {
@@ -30,7 +30,7 @@ final class CloudflareConfig {
         this.managedHostnames = List.copyOf(managedHostnames);
     }
 
-    static CloudflareConfig load(Context context) {
+    public static CloudflareConfig load(Context context) {
         SharedPreferences preferences = ServerPreferences.get(context);
         String name = preferences.getString(ServerPreferences.KEY_CF_TUNNEL_NAME, "");
         if (name == null || name.isBlank()) name = "pocket-server-" + UUID.randomUUID().toString().substring(0, 8);

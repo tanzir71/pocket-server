@@ -1,66 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Pocket Server</string>
-    <string name="tagline">Your spare phone, quietly useful.</string>
-    <string name="status_stopped">Server stopped</string>
-    <string name="status_running">Server running</string>
-    <string name="status_starting">Starting server…</string>
-    <string name="add_first_site">Add a site to choose a folder and address.</string>
-    <string name="not_available">Not available</string>
-    <string name="choose_folder">Choose shared folder</string>
-    <string name="change_folder">Change folder</string>
-    <string name="start_server">Start server</string>
-    <string name="stop_server">Stop server</string>
-    <string name="copy_address">Copy</string>
-    <string name="open_address">Open</string>
-    <string name="notification_channel_name">Running server</string>
-    <string name="notification_channel_description">Keeps Pocket Server sites available on local and configured remote networks.</string>
+
+    <!-- Nav -->
+    <string name="nav_shares">Shares</string>
+    <string name="nav_reach">Reach</string>
+    <string name="nav_health">Health</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Running</string>
+    <string name="notification_channel_description">Shows when Pocket Server is serving shares</string>
     <string name="notification_title">Pocket Server is running</string>
-    <string name="notification_stop">Stop</string>
-    <string name="shared_folder">Shared folder</string>
-    <string name="no_folder_selected">No folder selected</string>
-    <string name="folder_picker_hint">Tap to choose what this server can access</string>
-    <string name="access_settings">Access settings</string>
-    <string name="password">Password</string>
-    <string name="password_helper">Visitors enter this password in their browser</string>
-    <string name="port">Port</string>
-    <string name="port_helper">Use 8080 unless another app already uses it</string>
-    <string name="allow_uploads">Allow uploads and folder creation</string>
-    <string name="uploads_explanation">Off by default. Anyone with the password can download files; enable this only on a trusted network.</string>
-    <string name="charging_hint">Keep this phone charging and connected to Wi‑Fi. Pocket Server never sends your files to a cloud service.</string>
-    <string name="sites">Sites</string>
-    <string name="add_site">Add site</string>
-    <string name="edit_site">Edit site</string>
-    <string name="edit">Edit</string>
-    <string name="no_sites_explanation">No sites yet. Each site shares one folder on its own port and can have its own public hostname.</string>
-    <string name="remote_access">Remote access</string>
-    <string name="tailscale">Tailscale</string>
-    <string name="tailscale_not_connected">Not detected. Install Tailscale and sign in to reach every site privately.</string>
-    <string name="setup">Set up</string>
-    <string name="cloudflare_tunnel">Cloudflare Tunnel</string>
-    <string name="cloudflare_not_configured">Off. Configure a tunnel for HTTPS public hostnames.</string>
-    <string name="configure">Configure</string>
-    <string name="charging_hint_multisite">Keep the phone charging. Site edits apply live; unchanged sites keep serving.</string>
-    <string name="site_name">Site name</string>
-    <string name="password_helper_multisite">Browser username: pocket. Use 12+ characters for public sites.</string>
-    <string name="generate_password">Generate strong password</string>
-    <string name="port_helper_multisite">Every site uses a different port. Changes apply without restarting other sites.</string>
-    <string name="site_enabled">Serve this site</string>
-    <string name="cloudflare_route">Cloudflare route</string>
-    <string name="public_hostname">Public hostname (optional)</string>
-    <string name="public_hostname_helper">For example files.example.com. Pocket Server manages its tunnel route and DNS record.</string>
-    <string name="live_changes_hint">Saving while Pocket Server is running restarts only this site if necessary. Other sites remain available.</string>
-    <string name="save_site">Save site</string>
-    <string name="delete_site">Delete site</string>
-    <string name="cloudflare_explanation">Pocket Server creates one outbound tunnel and maps every configured hostname to its site. Adding or editing routes does not restart the file servers.</string>
-    <string name="enable_cloudflare">Enable Cloudflare Internet routes</string>
-    <string name="account_id">Account ID</string>
-    <string name="zone_id">Zone ID</string>
-    <string name="api_token">API token</string>
-    <string name="api_token_helper">Required permissions: Cloudflare Tunnel Write and DNS Write for the selected zone. Stored with Android Keystore encryption.</string>
-    <string name="tunnel_name">Tunnel name</string>
-    <string name="tunnel_name_helper">A dedicated remotely managed tunnel created by this phone.</string>
-    <string name="save_and_connect">Save and connect</string>
-    <string name="save_settings">Save settings</string>
-    <string name="cloudflare_security_note">Cloudflare provides HTTPS to the browser. Pocket Server still requires each site’s password and rate-limits failed sign-ins. For identity login or MFA, add Cloudflare Access policies in your dashboard.</string>
+    <string name="notification_stop">Pause all</string>
+    <string name="notification_open">Open</string>
+
+    <!-- Welcome -->
+    <string name="welcome_title">Run a small server from this phone</string>
+    <string name="welcome_body">Host a website, share folders and collect files from clients. Each gets its own address and a pass you can hand out.</string>
+    <string name="welcome_fact_security">New shares start read-only, behind a password.</string>
+    <string name="welcome_fact_battery">Made to stay plugged in, with a battery and heat guard.</string>
+    <string name="welcome_fact_reach">Reach past your Wi-Fi without touching the router.</string>
+    <string name="welcome_primary">Create your first share</string>
+    <string name="welcome_secondary">Look around first</string>
+
+    <!-- Shares tab -->
+    <string name="shares_empty">No shares yet. Pick a folder to share it on this Wi-Fi in a few seconds.</string>
+    <string name="new_share">New share</string>
+    <string name="reach_wifi">This Wi-Fi</string>
+    <string name="reach_devices">My devices</string>
+    <string name="reach_internet">Internet</string>
+    <string name="settings_desc">Settings</string>
+    <string name="back_desc">Back</string>
+    <string name="copy_desc">Copy address</string>
+    <string name="more_desc">More options</string>
+    <string name="coming_in_version">Coming in this version</string>
+
+    <!-- Share editor -->
+    <string name="what_sharing">What are you sharing?</string>
+    <string name="kind_website">Website</string>
+    <string name="kind_website_desc">Serves the folder as a site. Forms on it save to this phone.</string>
+    <string name="kind_folder">Folder to browse</string>
+    <string name="kind_folder_desc">Visitors open, stream and download files.</string>
+    <string name="kind_dropbox">Drop box</string>
+    <string name="kind_dropbox_desc">Visitors can only upload. They never see other files.</string>
+    <string name="folder_label">Folder on this phone</string>
+    <string name="folder_helper">Pocket Server can only open the folder you pick.</string>
+    <string name="folder_pick">Choose folder</string>
+    <string name="name_label">Name</string>
+    <string name="name_helper">Shown to visitors at the top of the page.</string>
+    <string name="step_1_of_2">Step 1 of 2</string>
+    <string name="step_2_of_2">Step 2 of 2</string>
+    <string name="choose_who">Choose who can open it</string>
+    <string name="who_can_open">Who can open it</string>
+    <string name="start_sharing">Start sharing</string>
+    <string name="save_changes">Save</string>
+    <string name="website_missing_index">This folder has no index.html. Pick another folder or add one.</string>
+
+    <string name="reach_wifi_desc">People on the same Wi-Fi as this phone.</string>
+    <string name="reach_devices_desc">Your phones and laptops signed in to Tailscale.</string>
+    <string name="reach_devices_missing">Tailscale isn\'t on. Install it, sign in, then come back.</string>
+    <string name="get_tailscale">Get Tailscale</string>
+    <string name="reach_public">Anyone with the link</string>
+    <string name="reach_public_desc">A public HTTPS address that works behind any router.</string>
+    <string name="quick_address">Quick address</string>
+    <string name="my_domain">My domain</string>
+    <string name="quick_note">A temporary trycloudflare.com address. It changes every time the server restarts and is meant for quick tests.</string>
+    <string name="domain_helper">Pocket Server adds the DNS record for you.</string>
+    <string name="connect_domain">Connect a domain</string>
+
+    <string name="toggle_password">Password</string>
+    <string name="toggle_password_helper">Visitors type it once per browser.</string>
+    <string name="toggle_uploads">Allow uploads</string>
+    <string name="toggle_uploads_helper">Visitors can add files and folders.</string>
+    <string name="toggle_modify">Allow delete and rename</string>
+    <string name="toggle_modify_helper">Visitors can rename or permanently delete files.</string>
+    <string name="toggle_expires">Link expires</string>
+    <string name="toggle_expires_helper">Never. Tap to pick an end date.</string>
+
+    <!-- Share detail & Send pass -->
+    <string name="send_pass">Send pass</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="address_copied">Address copied</string>
+    <string name="guest_link_copied">Guest link copied</string>
+    <string name="send_pass_intro">Share the pass card, or make a guest link that opens without the password.</string>
+    <string name="pass_image">Pass image</string>
+    <string name="copy_address">Copy address</string>
+    <string name="print_pass">Print pass</string>
+    <string name="new_guest_link">New guest link</string>
+    <string name="stops_working_after">Stops working after</string>
+    <string name="create_copy_link">Create and copy link</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="version_label">Version 2.0.0</string>
 </resources>

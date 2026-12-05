@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ps_bg">#0E1311</color>
+    <color name="ps_surface">#161D1A</color>
+    <color name="ps_surface_sunken">#1D2622</color>
+    <color name="ps_line">#2A3631</color>
+    <color name="ps_ink">#E6ECE9</color>
+    <color name="ps_ink_muted">#9DAAA4</color>
+    <color name="ps_primary">#7FD6B0</color>
+    <color name="ps_on_primary">#08231A</color>
+    <color name="ps_primary_soft">#1F3A30</color>
+    <color name="ps_lamp">#2FD18B</color>
+    <color name="ps_lamp_halo">#472FD18B</color>
+    <color name="ps_amber">#F0B357</color>
+    <color name="ps_amber_soft">#3A2C14</color>
+    <color name="ps_brick">#F08A75</color>
+    <color name="ps_pass">#1E5A48</color>
+    <color name="ps_on_pass">#F2F7F4</color>
+    <color name="ps_standby">#000000</color>
+</resources>

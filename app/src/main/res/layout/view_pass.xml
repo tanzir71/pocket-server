@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_pass_card"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/passName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.PS.TitleL"
+                android:textColor="@color/ps_on_pass" />
+
+            <TextView
+                android:id="@+id/passSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:alpha="0.82"
+                android:textAppearance="@style/TextAppearance.PS.BodyS"
+                android:textColor="@color/ps_on_pass" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/passStateGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <dev.tanzir.pocketserver.ui.widget.StatusLedView
+                android:id="@+id/passLed"
+                android:layout_width="16dp"
+                android:layout_height="16dp" />
+
+            <TextView
+                android:id="@+id/passStateText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textAppearance="@style/TextAppearance.PS.Caption"
+                android:textColor="@color/ps_on_pass" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/passQrContainer"
+            android:layout_width="108dp"
+            android:layout_height="108dp"
+            android:background="@drawable/bg_qr_tile"
+            android:padding="10dp">
+
+            <ImageView
+                android:id="@+id/passQrImage"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/app_name"
+                android:scaleType="fitCenter" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/passAddressCaption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:alpha="0.72"
+                android:text="Address"
+                android:textAppearance="@style/TextAppearance.PS.Caption"
+                android:textColor="@color/ps_on_pass" />
+
+            <TextView
+                android:id="@+id/passAddress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textAppearance="@style/TextAppearance.PS.CodeAddress"
+                android:textColor="@color/ps_on_pass" />
+
+            <LinearLayout
+                android:id="@+id/passPasswordBlock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:alpha="0.72"
+                    android:text="Password"
+                    android:textAppearance="@style/TextAppearance.PS.Caption"
+                    android:textColor="@color/ps_on_pass" />
+
+                <TextView
+                    android:id="@+id/passPassword"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.PS.CodeSecret"
+                    android:textColor="@color/ps_on_pass" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/passNoPasswordNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:alpha="0.78"
+                android:text="No password needed"
+                android:textAppearance="@style/TextAppearance.PS.BodyS"
+                android:textColor="@color/ps_on_pass"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

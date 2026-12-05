@@ -1,14 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.PocketServer" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/mint_500</item>
-        <item name="colorOnPrimary">@color/green_900</item>
-        <item name="colorPrimaryContainer">@color/green_800</item>
-        <item name="colorOnPrimaryContainer">@color/mint_200</item>
-        <item name="colorSecondary">@color/mint_500</item>
-        <item name="android:fontFamily">sans</item>
+    <style name="Theme.PocketServer" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/ps_primary</item>
+        <item name="colorOnPrimary">@color/ps_on_primary</item>
+        <item name="colorPrimaryContainer">@color/ps_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/ps_primary</item>
+        <item name="colorSecondary">@color/ps_primary</item>
+        <item name="colorOnSecondary">@color/ps_on_primary</item>
+        <item name="colorSecondaryContainer">@color/ps_primary_soft</item>
+        <item name="colorOnSecondaryContainer">@color/ps_ink</item>
+        <item name="colorSurface">@color/ps_surface</item>
+        <item name="colorSurfaceContainer">@color/ps_surface</item>
+        <item name="colorSurfaceContainerLow">@color/ps_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/ps_surface_sunken</item>
+        <item name="colorOnSurface">@color/ps_ink</item>
+        <item name="colorOnSurfaceVariant">@color/ps_ink_muted</item>
+        <item name="android:colorBackground">@color/ps_bg</item>
+        <item name="colorOutline">@color/ps_line</item>
+        <item name="colorOutlineVariant">@color/ps_line</item>
+        <item name="colorError">@color/ps_brick</item>
+        <item name="android:statusBarColor">@color/ps_bg</item>
+        <item name="android:navigationBarColor">@color/ps_surface</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:statusBarColor">@color/green_900</item>
-        <item name="android:navigationBarColor">@color/green_900</item>
+        <item name="android:fontFamily">@font/archivo_regular</item>
+        <item name="fontFamily">@font/archivo_regular</item>
     </style>
 </resources>
