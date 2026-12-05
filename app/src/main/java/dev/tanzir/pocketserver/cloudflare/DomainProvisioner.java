@@ -71,7 +71,7 @@ public final class DomainProvisioner {
             String host = s.hostname;
             if (!(host.equals(state.zoneName()) || host.endsWith("." + state.zoneName()))) continue;
             desiredHosts.add(host);
-            int targetPort = (useUnifiedWebsitePort && s.kind == ShareKind.WEBSITE)
+            int targetPort = useUnifiedWebsitePort
                     ? PUBLIC_WEBSITE_LISTENER_PORT : s.port;
             rules.add(new CloudflareApi.IngressRule(host, "http://127.0.0.1:" + targetPort, host));
             if (s.kind == ShareKind.WEBSITE) {

@@ -25,11 +25,13 @@ import androidx.core.content.ContextCompat;
 import androidx.documentfile.provider.DocumentFile;
 
 import dev.tanzir.pocketserver.app.ServerState;
+import dev.tanzir.pocketserver.cloudflare.CloudflareApi;
 import dev.tanzir.pocketserver.cloudflare.DomainProvisioner;
 import dev.tanzir.pocketserver.cloudflare.DomainStore;
 import dev.tanzir.pocketserver.cloudflare.QuickTunnel;
 import dev.tanzir.pocketserver.data.AppSettings;
 import dev.tanzir.pocketserver.data.Reach;
+import dev.tanzir.pocketserver.data.SecretStore;
 import dev.tanzir.pocketserver.data.ShareConfig;
 import dev.tanzir.pocketserver.data.ShareRepository;
 import dev.tanzir.pocketserver.http.ActivityLog;
@@ -47,12 +49,23 @@ import dev.tanzir.pocketserver.http.UploadHandler;
 import dev.tanzir.pocketserver.service.HealthMonitor;
 import dev.tanzir.pocketserver.service.RouteMonitor;
 import dev.tanzir.pocketserver.service.UptimeLog;
+import dev.tanzir.pocketserver.website.AndroidFormStore;
+import dev.tanzir.pocketserver.website.DeployController;
+import dev.tanzir.pocketserver.website.FormHandler;
+import dev.tanzir.pocketserver.website.GitHubPoller;
+import dev.tanzir.pocketserver.website.HostRoutedListener;
+import dev.tanzir.pocketserver.website.ReleaseManager;
+import dev.tanzir.pocketserver.website.SafReleaseImporter;
+import dev.tanzir.pocketserver.website.WebsiteExtension;
+import dev.tanzir.pocketserver.website.WebsiteHandler;
 
+import android.content.SharedPreferences;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -72,10 +85,13 @@ public final class ServerService extends Service {
     private final ScheduledExecutorService lifecycleExecutor = Executors.newSingleThreadScheduledExecutor();
     private final Map<String, RunningShare> runningShares = new LinkedHashMap<>();
     private final RouteMonitor routeMonitor = new RouteMonitor();
+    private static final Map<String, WebsiteExtension> activeWebsites = new ConcurrentHashMap<>();
     private static volatile boolean serviceCreated;
 
     private CloudflareConnector cloudflareConnector;
     private QuickTunnel quickTunnel;
+    private HostRoutedListener hostRoutedListener;
+    private AndroidFormStore formStore;
     private HealthMonitor healthMonitor;
     private UptimeLog uptimeLog;
     private ConnectivityManager connectivityManager;
@@ -123,6 +139,88 @@ public final class ServerService extends Service {
         return serviceCreated;
     }
 
+    @Nullable
+    public static DeployController.DeployCode generateDeployCode(String shareId) {
+        WebsiteExtension ext = activeWebsites.get(shareId);
+        return ext != null ? ext.deployController().generateDeployCode() : null;
+    }
+
+    public static void notifyWebsitePublished(Context context, ShareConfig share, int releaseNum,
+                                              ReleaseManager.ReleaseDiff diff, String sourceLabel, boolean isRollback) {
+        Context app = context.getApplicationContext();
+        File activityDir = new File(app.getFilesDir(), "activity");
+        ActivityLog log = new ActivityLog(activityDir, share.id);
+        if (isRollback) {
+            log.record(ActivityLog.EventType.ROLLED_BACK,
+                    "Rolled back to release " + releaseNum, "Phone", "local", String.valueOf(releaseNum));
+        } else {
+            log.record(ActivityLog.EventType.PUBLISHED,
+                    "Release " + releaseNum + " published from " + sourceLabel, "Phone", "local", String.valueOf(releaseNum));
+        }
+        if (share.isPublicDomain()) {
+            Executors.newSingleThreadExecutor().execute(() -> {
+                try {
+                    DomainStore.DomainState ds = new DomainStore(app).load(app);
+                    String token = SecretStore.get(app, SecretStore.CF_API_TOKEN);
+                    if (ds.connected() && !ds.zoneId().isEmpty() && !token.isBlank()) {
+                        CloudflareApi api = new CloudflareApi(token);
+                        List<String> paths = isRollback || diff == null ? null : diff.allChangedOrRemoved();
+                        api.purgeCache(ds.zoneId(), share.hostname, paths);
+                    }
+                } catch (Exception ignored) {
+                }
+            });
+        }
+    }
+
+    public static String getGitHubLastChecked(Context context, String shareId) {
+        SharedPreferences prefs = context.getSharedPreferences("github_poller", MODE_PRIVATE);
+        long ts = prefs.getLong("checked_" + shareId, 0L);
+        String err = prefs.getString("err_" + shareId, "");
+        if (!err.isEmpty()) return "Error: " + err;
+        if (ts <= 0L) return "Not checked yet";
+        long mins = Math.max(0, (System.currentTimeMillis() - ts) / 60_000L);
+        if (mins == 0) return "Just now";
+        if (mins == 1) return "1 minute ago";
+        if (mins < 60) return mins + " minutes ago";
+        long hrs = mins / 60;
+        return hrs == 1 ? "1 hour ago" : hrs + " hours ago";
+    }
+
+    public static void pollGitHubForShare(Context context, ShareConfig share) {
+        if (share == null || share.kind != ShareKind.WEBSITE || share.githubRepo.isEmpty()) return;
+        Context app = context.getApplicationContext();
+        SharedPreferences prefs = app.getSharedPreferences("github_poller", MODE_PRIVATE);
+        try {
+            String lastSha = prefs.getString("sha_" + share.id, "");
+            String ghToken = SecretStore.get(app, "github_token_" + share.id);
+            ReleaseManager rm = new ReleaseManager(new File(app.getFilesDir(), "sites"), share.id);
+            GitHubPoller poller = new GitHubPoller();
+            GitHubPoller.PollResult res = poller.poll(
+                    share.githubRepo, share.githubBranch, share.githubFolder,
+                    ghToken, lastSha, rm, share.githubAutoPublish, share.releasesToKeep);
+            prefs.edit()
+                    .putLong("checked_" + share.id, System.currentTimeMillis())
+                    .putString("err_" + share.id, "")
+                    .apply();
+            if (res.updated() && res.release() != null) {
+                prefs.edit().putString("sha_" + share.id, res.sha()).apply();
+                ActivityLog log = new ActivityLog(new File(app.getFilesDir(), "activity"), share.id);
+                log.record(ActivityLog.EventType.GITHUB_PULL,
+                        "Pulled " + res.release().sourceDetail(), "GitHub", "the internet", res.sha());
+                if (res.published()) {
+                    ReleaseManager.ReleaseDiff diff = rm.diffAgainstLive(res.release().n());
+                    notifyWebsitePublished(app, share, res.release().n(), diff, "GitHub", false);
+                }
+            }
+        } catch (Exception e) {
+            prefs.edit()
+                    .putLong("checked_" + share.id, System.currentTimeMillis())
+                    .putString("err_" + share.id, e.getMessage() == null ? "Pull failed" : e.getMessage())
+                    .apply();
+        }
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -132,6 +230,7 @@ public final class ServerService extends Service {
 
         cloudflareConnector = new CloudflareConnector(this);
         quickTunnel = new QuickTunnel(this);
+        formStore = new AndroidFormStore(this);
         uptimeLog = new UptimeLog(getFilesDir());
 
         long bootTimeMs = System.currentTimeMillis() - SystemClock.elapsedRealtime();
@@ -209,6 +308,8 @@ public final class ServerService extends Service {
 
         // Periodic 5-minute route health probe
         lifecycleExecutor.scheduleWithFixedDelay(this::runRouteProbe, 15, 300, TimeUnit.SECONDS);
+        // Periodic 15-minute GitHub repository poll for configured websites
+        lifecycleExecutor.scheduleWithFixedDelay(this::runGitHubPolls, 60, 900, TimeUnit.SECONDS);
         // Periodic 6-hour cleanup of stale upload parts & expired sessions
         lifecycleExecutor.scheduleWithFixedDelay(this::runCleanup, 6, 6, TimeUnit.HOURS);
     }
@@ -273,6 +374,7 @@ public final class ServerService extends Service {
             if (desired == null || desired.paused || !running.config.serverEquivalent(desired)) {
                 running.server.stop();
                 runningShares.remove(id);
+                activeWebsites.remove(id);
             }
         }
 
@@ -313,6 +415,55 @@ public final class ServerService extends Service {
                 });
                 router.uploadHandler().cleanupStale();
 
+                if (share.kind == ShareKind.WEBSITE) {
+                    ReleaseManager rm = new ReleaseManager(new File(getFilesDir(), "sites"), share.id);
+                    boolean liveMode = ShareConfig.CONTENT_MODE_LIVE.equals(share.contentMode);
+                    if (!liveMode && rm.loadManifest().live() == 0 && !share.treeUri.isEmpty()) {
+                        try {
+                            ReleaseManager.ReleaseMeta first = SafReleaseImporter.importSafFolder(
+                                    this, treeUri, rm, share.folderLabel, null);
+                            rm.publish(first.n(), share.releasesToKeep);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    WebsiteHandler wh = new WebsiteHandler(rm, liveMode);
+                    FormHandler fh = new FormHandler(formStore);
+                    fh.setListener((submission, req) -> {
+                        router.activityLog().record(ActivityLog.EventType.FORM,
+                                "New message on " + submission.form(), req, submission.form());
+                        postMessageNotification(share.id,
+                                share.name + ": new message from " + submission.senderDisplay());
+                    });
+                    DeployController dc = new DeployController(
+                            rm, wh,
+                            () -> {
+                                ShareConfig cur = repo.find(share.id);
+                                return cur != null && cur.internetDeploys;
+                            },
+                            () -> {
+                                ShareConfig cur = repo.find(share.id);
+                                return cur != null ? cur.deployTokenHash : "";
+                            },
+                            () -> {
+                                ShareConfig cur = repo.find(share.id);
+                                return cur != null ? cur.releasesToKeep : 10;
+                            },
+                            () -> {
+                                ShareConfig cur = repo.find(share.id);
+                                return (cur != null && !cur.githubRepo.isEmpty())
+                                        ? (cur.githubRepo + " (" + cur.githubBranch + ")") : "";
+                            },
+                            System::currentTimeMillis
+                    );
+                    dc.setPublishCallback((relNum, diff, sourceLabel, isRollback) -> {
+                        ShareConfig cur = repo.find(share.id);
+                        notifyWebsitePublished(this, cur != null ? cur : share, relNum, diff, sourceLabel, isRollback);
+                    });
+                    WebsiteExtension ext = new WebsiteExtension(wh, fh, dc);
+                    router.setExtensionHandler(ext);
+                    activeWebsites.put(share.id, ext);
+                }
+
                 HttpServer server = new HttpServer(share.port, router);
                 server.start();
                 runningShares.put(share.id, new RunningShare(share, server, router));
@@ -322,6 +473,7 @@ public final class ServerService extends Service {
         }
 
         if (!runningShares.isEmpty()) {
+            syncHostRoutedListener(pages);
             acquireWifiLockIfEnabled();
             updateWakeLockPolicy();
             syncCloudflare(desiredShares);
@@ -345,7 +497,7 @@ public final class ServerService extends Service {
             return;
         }
         try {
-            DomainProvisioner.SyncResult res = DomainProvisioner.syncRoutes(this, shares, false);
+            DomainProvisioner.SyncResult res = DomainProvisioner.syncRoutes(this, shares, true);
             if (!res.tunnelToken().isBlank()) {
                 cloudflareConnector.ensureRunning(res.tunnelToken());
             }
@@ -412,6 +564,38 @@ public final class ServerService extends Service {
             notifiedRouteWarn = false;
         }
         publishState(new ShareRepository(this).listShares(), new LinkedHashMap<>());
+    }
+
+    private void syncHostRoutedListener(Pages pages) {
+        Map<String, HttpServer.RequestHandler> hostMap = new LinkedHashMap<>();
+        for (RunningShare r : runningShares.values()) {
+            if (r.config.isPublicDomain()) {
+                hostMap.put(r.config.hostname, r.router::route);
+            }
+        }
+        if (hostMap.isEmpty()) {
+            if (hostRoutedListener != null) {
+                hostRoutedListener.stop();
+                hostRoutedListener = null;
+            }
+            return;
+        }
+        if (hostRoutedListener == null) {
+            hostRoutedListener = new HostRoutedListener(DomainProvisioner.PUBLIC_WEBSITE_LISTENER_PORT, pages);
+            try {
+                hostRoutedListener.start();
+            } catch (Exception ignored) {
+            }
+        }
+        hostRoutedListener.replaceAll(hostMap);
+    }
+
+    private void runGitHubPolls() {
+        for (RunningShare r : List.copyOf(runningShares.values())) {
+            if (r.config.kind == ShareKind.WEBSITE && !r.config.githubRepo.isEmpty()) {
+                pollGitHubForShare(this, r.config);
+            }
+        }
     }
 
     private void runCleanup() {
@@ -516,6 +700,11 @@ public final class ServerService extends Service {
     private synchronized void stopEverything() {
         for (RunningShare r : runningShares.values()) r.server.stop();
         runningShares.clear();
+        activeWebsites.clear();
+        if (hostRoutedListener != null) {
+            hostRoutedListener.stop();
+            hostRoutedListener = null;
+        }
         if (cloudflareConnector != null) cloudflareConnector.stop();
         if (quickTunnel != null) quickTunnel.stop();
         if (uptimeLog != null) uptimeLog.recordCleanStop(System.currentTimeMillis());
@@ -612,6 +801,24 @@ public final class ServerService extends Service {
         nm.notify((int) (System.currentTimeMillis() & 0x7FFF), n);
     }
 
+    private void postMessageNotification(String shareId, String text) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        Intent inboxIntent = new Intent(this, dev.tanzir.pocketserver.ui.FormInboxActivity.class)
+                .putExtra(dev.tanzir.pocketserver.ui.FormInboxActivity.EXTRA_SHARE_ID, shareId);
+        PendingIntent pi = PendingIntent.getActivity(
+                this, shareId.hashCode() & 0x7FFF, inboxIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new NotificationCompat.Builder(this, CHANNEL_MESSAGES)
+                .setSmallIcon(R.drawable.ic_server)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(text)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build();
+        nm.notify((int) ((System.currentTimeMillis() & 0x7FFF) + 49152), n);
+    }
+
     private void postAttentionNotification(String message) {
         NotificationManager nm = getSystemService(NotificationManager.class);
         if (nm == null) return;
@@ -656,6 +863,12 @@ public final class ServerService extends Service {
     public void onDestroy() {
         for (RunningShare r : runningShares.values()) r.server.stop();
         runningShares.clear();
+        activeWebsites.clear();
+        if (hostRoutedListener != null) {
+            hostRoutedListener.stop();
+            hostRoutedListener = null;
+        }
+        if (formStore != null) formStore.close();
         if (cloudflareConnector != null) cloudflareConnector.stop();
         if (quickTunnel != null) quickTunnel.stop();
         if (healthMonitor != null) healthMonitor.stop();

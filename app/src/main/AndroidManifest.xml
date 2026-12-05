@@ -51,6 +51,18 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.WebsiteDetailActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.SiteSettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.FormInboxActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.PassFullscreenActivity"
             android:exported="false" />
 

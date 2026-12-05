@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ps_bg"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/inboxToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/ps_bg"
+        app:navigationContentDescription="@string/back_desc"
+        app:navigationIcon="@drawable/ic_arrow_left"
+        app:title="Form messages"
+        app:titleTextAppearance="@style/TextAppearance.PS.TitleL" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                android:id="@+id/inboxListCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_surface_card"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/inboxEmptyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="32dp"
+                android:gravity="center"
+                android:text="No messages yet. Forms posted to /_ps/forms/your-form appear here."
+                android:textAppearance="@style/TextAppearance.PS.BodyS"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/exportCsvBtn"
+                style="@style/Widget.PS.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Export as CSV" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="Stored in an SQLite file on this phone. Spam is filtered with a hidden field and rate limits."
+                android:textAppearance="@style/TextAppearance.PS.Caption" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

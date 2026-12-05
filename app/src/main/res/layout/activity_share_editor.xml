@@ -327,6 +327,19 @@
                         android:layout_height="wrap_content" />
 
                     <View
+                        android:id="@+id/dividerForms"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/ps_line"
+                        android:visibility="gone" />
+
+                    <dev.tanzir.pocketserver.ui.widget.ToggleRowView
+                        android:id="@+id/toggleForms"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+
+                    <View
                         android:id="@+id/dividerUploads"
                         android:layout_width="match_parent"
                         android:layout_height="1dp"

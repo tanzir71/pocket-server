@@ -334,6 +334,57 @@ public final class CloudflareApi {
         }
     }
 
+    public boolean createCacheEverythingPageRuleBestEffort(String zoneId, String hostname) {
+        try {
+            Map<String, Object> constraint = new LinkedHashMap<>();
+            constraint.put("operator", "matches");
+            constraint.put("value", hostname + "/*");
+            Map<String, Object> target = new LinkedHashMap<>();
+            target.put("target", "url");
+            target.put("constraint", constraint);
+
+            Map<String, Object> cacheLevel = new LinkedHashMap<>();
+            cacheLevel.put("id", "cache_level");
+            cacheLevel.put("value", "cache_everything");
+            Map<String, Object> originCache = new LinkedHashMap<>();
+            originCache.put("id", "origin_cache_control");
+            originCache.put("value", "on");
+
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("targets", List.of(target));
+            body.put("actions", List.of(cacheLevel, originCache));
+            body.put("priority", 1);
+            body.put("status", "active");
+            request("POST", "/zones/" + seg(zoneId) + "/pagerules", body);
+            return true;
+        } catch (IOException ignored) {
+            return false;
+        }
+    }
+
+    public static boolean checkEdgeCacheHit(String hostname) {
+        for (int i = 0; i < 2; i++) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) URI.create("https://" + hostname + "/").toURL().openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(8_000);
+                conn.setReadTimeout(8_000);
+                conn.setInstanceFollowRedirects(true);
+                conn.getResponseCode();
+                String cfStatus = conn.getHeaderField("CF-Cache-Status");
+                if (i == 1 && cfStatus != null && "HIT".equalsIgnoreCase(cfStatus.trim())) {
+                    return true;
+                }
+            } catch (Exception ignored) {
+                return false;
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        }
+        return false;
+    }
+
     public static Map<String, Object> buildPurgePayload(String hostname, List<String> changedPaths) {
         Map<String, Object> body = new LinkedHashMap<>();
         if (changedPaths == null || changedPaths.isEmpty() || changedPaths.size() > 30) {

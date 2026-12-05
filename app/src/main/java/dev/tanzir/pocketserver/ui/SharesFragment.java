@@ -171,9 +171,15 @@ public final class SharesFragment extends Fragment {
             else led.setState(StatusLedView.State.LIVE);
 
             row.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), ShareDetailActivity.class);
-                intent.putExtra(ShareDetailActivity.EXTRA_SHARE_ID, share.id);
-                startActivity(intent);
+                if (share.kind == ShareKind.WEBSITE) {
+                    Intent intent = new Intent(requireContext(), WebsiteDetailActivity.class);
+                    intent.putExtra(WebsiteDetailActivity.EXTRA_SHARE_ID, share.id);
+                    startActivity(intent);
+                } else {
+                    Intent intent = new Intent(requireContext(), ShareDetailActivity.class);
+                    intent.putExtra(ShareDetailActivity.EXTRA_SHARE_ID, share.id);
+                    startActivity(intent);
+                }
             });
 
             sharesListCard.addView(row);

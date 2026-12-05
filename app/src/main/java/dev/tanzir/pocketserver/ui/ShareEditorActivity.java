@@ -65,6 +65,8 @@ public final class ShareEditorActivity extends AppCompatActivity {
     private TextView videoWarningNote;
 
     private ToggleRowView togglePassword;
+    private View dividerForms;
+    private ToggleRowView toggleForms;
     private View dividerUploads;
     private ToggleRowView toggleUploads;
     private View dividerModify;
@@ -176,6 +178,8 @@ public final class ShareEditorActivity extends AppCompatActivity {
         videoWarningNote = findViewById(R.id.videoWarningNote);
 
         togglePassword = findViewById(R.id.togglePassword);
+        dividerForms = findViewById(R.id.dividerForms);
+        toggleForms = findViewById(R.id.toggleForms);
         dividerUploads = findViewById(R.id.dividerUploads);
         toggleUploads = findViewById(R.id.toggleUploads);
         dividerModify = findViewById(R.id.dividerModify);
@@ -220,6 +224,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         connectDomainBtn.setOnClickListener(v -> startActivity(new Intent(this, DomainSetupActivity.class)));
 
         togglePassword.bind(getString(R.string.toggle_password), getString(R.string.toggle_password_helper), true);
+        toggleForms.bind("Forms", "Form posts save to this phone and notify you.", true);
         toggleUploads.bind(getString(R.string.toggle_uploads), getString(R.string.toggle_uploads_helper), false);
         toggleModify.bind(getString(R.string.toggle_modify), getString(R.string.toggle_modify_helper), false);
         toggleExpires.bind(getString(R.string.toggle_expires), getString(R.string.toggle_expires_helper), false);
@@ -268,6 +273,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         hostnameInput.setText(s.hostname);
         portInput.setText(String.valueOf(s.port));
         togglePassword.setChecked(s.passwordOn);
+        toggleForms.setChecked(s.formsEnabled);
         toggleUploads.setChecked(s.allowUploads);
         toggleModify.setChecked(s.allowModify);
         toggleExpires.setChecked(s.expiresAt != null && s.expiresAt > 0);
@@ -282,6 +288,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         if (kind == ShareKind.WEBSITE) {
             togglePassword.setChecked(false);
             togglePassword.setHelper("Off. Anyone with the address can open the site.");
+            toggleForms.setChecked(true);
             toggleUploads.setChecked(false);
         } else if (kind == ShareKind.DROPBOX) {
             togglePassword.setChecked(true);
@@ -321,6 +328,10 @@ public final class ShareEditorActivity extends AppCompatActivity {
         choiceWebsite.setChecked(selectedKind == ShareKind.WEBSITE);
         choiceFolder.setChecked(selectedKind == ShareKind.FOLDER);
         choiceDropbox.setChecked(selectedKind == ShareKind.DROPBOX);
+
+        boolean showForms = selectedKind == ShareKind.WEBSITE;
+        dividerForms.setVisibility(showForms ? View.VISIBLE : View.GONE);
+        toggleForms.setVisibility(showForms ? View.VISIBLE : View.GONE);
 
         boolean showUploads = selectedKind == ShareKind.FOLDER;
         dividerUploads.setVisibility(showUploads ? View.VISIBLE : View.GONE);
@@ -490,6 +501,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         b.hostname = selectedReach == Reach.PUBLIC && selectedPublicMode == PublicMode.DOMAIN ? host : "";
         b.allowUploads = selectedKind == ShareKind.DROPBOX || (selectedKind == ShareKind.FOLDER && toggleUploads.isChecked());
         b.allowModify = editMode && selectedKind == ShareKind.FOLDER && b.allowUploads && toggleModify.isChecked();
+        b.formsEnabled = selectedKind == ShareKind.WEBSITE && toggleForms.isChecked();
         b.expiresAt = toggleExpires.isChecked() ? selectedExpiresAt : null;
         b.hasVideoWarning = folderHasVideos;
 
@@ -521,10 +533,17 @@ public final class ShareEditorActivity extends AppCompatActivity {
             repo.saveShare(saved);
             ServerService.sync(this);
             if (!editMode) {
-                Intent detail = new Intent(this, ShareDetailActivity.class);
-                detail.putExtra(ShareDetailActivity.EXTRA_SHARE_ID, saved.id);
-                detail.putExtra(ShareDetailActivity.EXTRA_SNACKBAR, saved.name + " is live");
-                startActivity(detail);
+                if (saved.kind == ShareKind.WEBSITE) {
+                    Intent detail = new Intent(this, WebsiteDetailActivity.class);
+                    detail.putExtra(WebsiteDetailActivity.EXTRA_SHARE_ID, saved.id);
+                    detail.putExtra(WebsiteDetailActivity.EXTRA_SNACKBAR, saved.name + " is live");
+                    startActivity(detail);
+                } else {
+                    Intent detail = new Intent(this, ShareDetailActivity.class);
+                    detail.putExtra(ShareDetailActivity.EXTRA_SHARE_ID, saved.id);
+                    detail.putExtra(ShareDetailActivity.EXTRA_SNACKBAR, saved.name + " is live");
+                    startActivity(detail);
+                }
             }
             finish();
         } catch (Exception e) {

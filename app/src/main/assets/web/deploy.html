@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{SITE_NAME}} deploys</title>
+  <link rel="stylesheet" href="/_ps/static/v{{ASSET_VER}}/app.css">
+  <style>
+    .dep-wrap { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+    .dep-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    .dep-head h1 { margin: 0; font-size: 24px; font-weight: 500; }
+    .dep-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .dep-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 780px) { .dep-grid { grid-template-columns: 1fr; } }
+    .dep-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+    .dep-drop { border: 1px dashed var(--line-strong, var(--line)); background: rgba(128,128,128,0.06); border-radius: 12px; padding: 36px 20px; text-align: center; cursor: pointer; transition: border-color 0.15s; }
+    .dep-drop.drag { border-color: var(--accent); background: var(--accent-soft, rgba(46,125,100,0.08)); }
+    .dep-drop-title { font-size: 16px; font-weight: 500; margin: 0 0 8px; }
+    .dep-drop-links { display: flex; justify-content: center; gap: 16px; margin: 0 0 12px; font-size: 14px; }
+    .dep-link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; font: inherit; font-weight: 500; text-decoration: underline; }
+    .dep-cap { color: var(--muted); font-size: 13px; margin: 0; line-height: 1.5; }
+    .dep-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .dep-row:last-child { border-bottom: 0; }
+    .dep-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--sunken); color: var(--muted); font-weight: 500; }
+    .dep-tag.live { background: rgba(46,125,100,0.18); color: var(--accent); }
+    .dep-diff { max-height: 220px; overflow-y: auto; margin: 12px 0; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .dep-diff-item { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .dep-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 8px; }
+    .dep-btn { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+    .dep-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .dep-btn.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+    .dep-pre { background: var(--sunken); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 12px; overflow-x: auto; margin: 10px 0; }
+    .dep-warn { color: var(--warn, #D6963B); font-size: 13px; margin: 10px 0; }
+    .dep-sec-title { margin: 0 0 12px; font-size: 15px; font-weight: 500; }
+    .dep-status { font-size: 13px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="dep-wrap">
+    <header class="dep-head">
+      <div>
+        <h1>{{SITE_NAME}} deploys</h1>
+        <p class="dep-sub" id="sessionLine">Signed in with a deploy code until {{SESSION_UNTIL}}</p>
+      </div>
+      <a class="dep-btn" href="/" target="_blank" rel="noopener">Open site</a>
+    </header>
+
+    <div class="dep-grid">
+      <div>
+        <section class="dep-card">
+          <div class="dep-drop" id="dropZone">
+            <p class="dep-drop-title">Drop the built site folder or a .zip</p>
+            <div class="dep-drop-links">
+              <button type="button" class="dep-link" id="pickFolderBtn">or choose a folder</button>
+              <button type="button" class="dep-link" id="pickZipBtn">or choose a .zip</button>
+            </div>
+            <p class="dep-cap">Nothing is built on the phone. Drop the output folder, such as dist, public or _site.</p>
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+            <input type="file" id="zipInput" accept=".zip,application/zip" hidden>
+            <p class="dep-status" id="uploadStatus"></p>
+          </div>
+        </section>
+
+        <section class="dep-card" id="pendingCard" hidden>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+            <span style="font-size:16px;font-weight:500;" id="pendingTitle">Release</span>
+            <span class="dep-tag">Ready to check</span>
+          </div>
+          <p class="dep-cap" id="pendingMeta"></p>
+          <p class="dep-cap" id="pendingDiffSummary" style="margin-top:8px;color:var(--ink);"></p>
+          <div class="dep-diff" id="pendingDiffList"></div>
+          <p class="dep-warn" id="pendingVideoWarn" hidden>Cloudflare's free plan isn't meant for streaming video. Host films in a Folder share for My devices.</p>
+          <p class="dep-cap">Preview: <a id="pendingPreviewLink" href="#" target="_blank" rel="noopener" style="color:var(--accent);"></a></p>
+          <div class="dep-actions">
+            <button type="button" class="dep-btn primary" id="publishBtn">Publish</button>
+            <button type="button" class="dep-btn quiet" id="discardBtn">Discard</button>
+          </div>
+          <p class="dep-cap">Publishing switches the site in one step and clears Cloudflare's cache for changed pages.</p>
+        </section>
+
+        <section class="dep-card" id="parseErrorsCard" hidden>
+          <h2 class="dep-sec-title">Rules warnings</h2>
+          <div id="parseErrorsList" class="dep-cap"></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="dep-card">
+          <h2 class="dep-sec-title">Releases</h2>
+          <div id="releasesList"></div>
+        </section>
+
+        <section class="dep-card">
+          <h2 class="dep-sec-title">Other ways to deploy</h2>
+          <p class="dep-cap">Upload a built .zip from a terminal or script:</p>
+          <pre class="dep-pre" id="curlSnippet"></pre>
+          <p class="dep-cap" id="githubLine" style="margin-bottom:8px;"></p>
+          <p class="dep-cap">Make a deploy token in the app under {{SITE_NAME}}, Site settings.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="/_ps/static/v{{ASSET_VER}}/deploy.js"></script>
+</body>
+</html>
