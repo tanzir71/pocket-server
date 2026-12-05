@@ -16,6 +16,7 @@ import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
@@ -31,15 +32,21 @@ import dev.tanzir.pocketserver.data.AppSettings;
 import dev.tanzir.pocketserver.data.Reach;
 import dev.tanzir.pocketserver.data.ShareConfig;
 import dev.tanzir.pocketserver.data.ShareRepository;
+import dev.tanzir.pocketserver.http.ActivityLog;
 import dev.tanzir.pocketserver.http.AssetProvider;
 import dev.tanzir.pocketserver.http.AuthGate;
 import dev.tanzir.pocketserver.http.HttpServer;
 import dev.tanzir.pocketserver.http.Pages;
 import dev.tanzir.pocketserver.http.ReachClassifier;
+import dev.tanzir.pocketserver.http.Request;
 import dev.tanzir.pocketserver.http.Router;
 import dev.tanzir.pocketserver.http.SafStorage;
 import dev.tanzir.pocketserver.http.ShareDescriptor;
+import dev.tanzir.pocketserver.http.ShareKind;
+import dev.tanzir.pocketserver.http.UploadHandler;
+import dev.tanzir.pocketserver.service.HealthMonitor;
 import dev.tanzir.pocketserver.service.RouteMonitor;
+import dev.tanzir.pocketserver.service.UptimeLog;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -58,7 +65,9 @@ public final class ServerService extends Service {
     public static final String CHANNEL_RUNNING = "running_server";
     public static final String CHANNEL_UPLOADS = "uploads";
     public static final String CHANNEL_ATTENTION = "attention";
+    public static final String CHANNEL_MESSAGES = "messages";
     private static final int NOTIFICATION_ID = 1001;
+    private static final long BATTERY_WAKELOCK_IDLE_MS = 5L * 60L * 1000L;
 
     private final ScheduledExecutorService lifecycleExecutor = Executors.newSingleThreadScheduledExecutor();
     private final Map<String, RunningShare> runningShares = new LinkedHashMap<>();
@@ -67,14 +76,20 @@ public final class ServerService extends Service {
 
     private CloudflareConnector cloudflareConnector;
     private QuickTunnel quickTunnel;
+    private HealthMonitor healthMonitor;
+    private UptimeLog uptimeLog;
     private ConnectivityManager connectivityManager;
     private ConnectivityManager.NetworkCallback networkCallback;
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
+
     private volatile String cloudflareStatus = "";
     private volatile String globalError = "";
     private volatile long startedAtMs = 0L;
+    private volatile long lastTrafficAtMs = 0L;
     private volatile boolean notifiedRouteWarn = false;
+    private volatile boolean wasPlugged = false;
+    private volatile String recoveryLine = "";
 
     public static void sync(Context context) {
         Context app = context.getApplicationContext();
@@ -113,16 +128,59 @@ public final class ServerService extends Service {
         super.onCreate();
         serviceCreated = true;
         startedAtMs = System.currentTimeMillis();
+        lastTrafficAtMs = startedAtMs;
+
         cloudflareConnector = new CloudflareConnector(this);
         quickTunnel = new QuickTunnel(this);
+        uptimeLog = new UptimeLog(getFilesDir());
+
+        long bootTimeMs = System.currentTimeMillis() - SystemClock.elapsedRealtime();
+        UptimeLog.RecoveryInfo recovery = uptimeLog.recordStart(startedAtMs, bootTimeMs);
+        if (recovery != null) {
+            recoveryLine = "Came back by itself after " + recovery.cause() + ".";
+            File activityDir = new File(getFilesDir(), "activity");
+            for (ShareConfig s : new ShareRepository(this).listShares()) {
+                new ActivityLog(activityDir, s.id).recordRecovered(recovery.cause());
+            }
+        }
+
+        healthMonitor = new HealthMonitor(this, (snap, newlyHot) -> {
+            boolean slow = new AppSettings(this).isSlowWhenHot() && snap.isHot();
+            HttpServer.setThermalSlowdown(slow);
+            if (newlyHot && slow) {
+                postAttentionNotification("Phone is warm. Pausing uploads and zips until it cools.");
+            }
+            if (wasPlugged && !snap.plugged()) {
+                uptimeLog.recordEvent(UptimeLog.EV_POWER_OFF, System.currentTimeMillis());
+            } else if (!wasPlugged && snap.plugged()) {
+                uptimeLog.recordEvent(UptimeLog.EV_POWER_ON, System.currentTimeMillis());
+            }
+            wasPlugged = snap.plugged();
+            updateWakeLockPolicy();
+            lifecycleExecutor.execute(() ->
+                    publishState(new ShareRepository(this).listShares(), new LinkedHashMap<>()));
+        });
+        healthMonitor.start();
+
+        HttpServer.setActivityHook(() -> {
+            lastTrafficAtMs = System.currentTimeMillis();
+            updateWakeLockPolicy();
+        });
+
         connectivityManager = getSystemService(ConnectivityManager.class);
         networkCallback = new ConnectivityManager.NetworkCallback() {
             @Override
             public void onAvailable(Network network) {
+                uptimeLog.recordEvent(UptimeLog.EV_WIFI_UP, System.currentTimeMillis());
                 lifecycleExecutor.execute(() -> {
                     refreshCloudflareNetwork();
                     runRouteProbe();
                 });
+            }
+
+            @Override
+            public void onLost(Network network) {
+                uptimeLog.recordEvent(UptimeLog.EV_WIFI_DOWN, System.currentTimeMillis());
             }
 
             @Override
@@ -140,6 +198,14 @@ public final class ServerService extends Service {
             }
         }
         createNotificationChannels();
+
+        // 60-second heartbeat & wake lock check
+        lifecycleExecutor.scheduleWithFixedDelay(() -> {
+            if (!runningShares.isEmpty()) {
+                uptimeLog.recordBeat(System.currentTimeMillis());
+                updateWakeLockPolicy();
+            }
+        }, 60, 60, TimeUnit.SECONDS);
 
         // Periodic 5-minute route health probe
         lifecycleExecutor.scheduleWithFixedDelay(this::runRouteProbe, 15, 300, TimeUnit.SECONDS);
@@ -167,6 +233,10 @@ public final class ServerService extends Service {
                 foregroundType);
         lifecycleExecutor.execute(this::syncAll);
         return START_STICKY;
+    }
+
+    private boolean isThermalSlowdownActive() {
+        return healthMonitor != null && healthMonitor.isHot() && new AppSettings(this).isSlowWhenHot();
     }
 
     private synchronized void syncAll() {
@@ -226,7 +296,21 @@ public final class ServerService extends Service {
                 Router router = new Router(descriptor, storage, authGate, pages,
                         activityDir, uploadsState, getCacheDir());
                 router.setReachPredicate(req -> ReachClassifier.isAllowed(share.reach, ReachClassifier.classify(req)));
+                router.setHotSupplier(this::isThermalSlowdownActive);
                 router.setGuestDownloadRecorder(guestId -> repo.recordGuestLinkDownload(share.id, guestId));
+                router.uploadHandler().setListener(new UploadHandler.UploadListener() {
+                    @Override
+                    public void onUploadComplete(String shareId, String finalName, String finalPath, Request request) {
+                        if (share.kind == ShareKind.DROPBOX) {
+                            postUploadNotification(share.id, share.name + ": " + finalName + " received");
+                        }
+                    }
+
+                    @Override
+                    public void onStorageMutated() {
+                        router.listingHandler().invalidateSearchIndex();
+                    }
+                });
                 router.uploadHandler().cleanupStale();
 
                 HttpServer server = new HttpServer(share.port, router);
@@ -238,7 +322,8 @@ public final class ServerService extends Service {
         }
 
         if (!runningShares.isEmpty()) {
-            acquireLocks();
+            acquireWifiLockIfEnabled();
+            updateWakeLockPolicy();
             syncCloudflare(desiredShares);
             syncQuickTunnel(desiredShares);
             publishState(desiredShares, errors);
@@ -356,6 +441,7 @@ public final class ServerService extends Service {
         boolean cfRunning = ds.connected() && cloudflareConnector != null && cloudflareConnector.isRunning();
         String qUrl = quickTunnel != null ? quickTunnel.currentUrl() : "";
         String qId = quickTunnel != null ? quickTunnel.currentShareId() : "";
+        HealthMonitor.HealthSnapshot hs = healthMonitor != null ? healthMonitor.snapshot() : null;
 
         Map<String, ServerState.ShareRuntime> map = new LinkedHashMap<>();
         for (ShareConfig s : shares) {
@@ -396,7 +482,12 @@ public final class ServerService extends Service {
                 wifiSt, routeMonitor.wifi().reason(),
                 tsSt, routeMonitor.tailscale().reason(),
                 netSt, routeMonitor.internet().reason(),
-                startedAtMs, -1, 0f, false, false, "",
+                startedAtMs,
+                hs != null ? hs.levelPct() : -1,
+                hs != null ? hs.tempC() : 0f,
+                hs != null && hs.chargeLimitActive(),
+                hs != null && hs.isHot(),
+                recoveryLine,
                 map
         ));
         sendBroadcast(new Intent(ACTION_STATE_CHANGED).setPackage(getPackageName()));
@@ -427,6 +518,7 @@ public final class ServerService extends Service {
         runningShares.clear();
         if (cloudflareConnector != null) cloudflareConnector.stop();
         if (quickTunnel != null) quickTunnel.stop();
+        if (uptimeLog != null) uptimeLog.recordCleanStop(System.currentTimeMillis());
         cloudflareStatus = "";
         globalError = "";
         releaseLocks();
@@ -436,15 +528,43 @@ public final class ServerService extends Service {
         stopSelf();
     }
 
-    private void acquireLocks() {
-        if (wakeLock == null) {
-            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-            if (pm != null) {
-                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PocketServer:HttpServer");
-                wakeLock.setReferenceCounted(false);
-                wakeLock.acquire(60L * 60L * 1000L);
-            }
+    /**
+     * Wake lock policy (06-android-spec):
+     * Hold a partial wake lock while plugged in, OR while connections are active / within 5 min of last traffic.
+     * Release when on battery after 5 minutes idle.
+     */
+    private synchronized void updateWakeLockPolicy() {
+        if (runningShares.isEmpty()) {
+            releaseWakeLock();
+            return;
         }
+        boolean plugged = healthMonitor != null && healthMonitor.isPluggedIn();
+        boolean activeTraffic = HttpServer.activeConnections() > 0
+                || (System.currentTimeMillis() - lastTrafficAtMs) < BATTERY_WAKELOCK_IDLE_MS;
+        if (plugged || activeTraffic) {
+            if (wakeLock == null) {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                if (pm != null) {
+                    wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PocketServer:HttpServer");
+                    wakeLock.setReferenceCounted(false);
+                }
+            }
+            if (wakeLock != null && !wakeLock.isHeld()) {
+                wakeLock.acquire(10L * 60L * 1000L);
+            }
+        } else {
+            releaseWakeLock();
+        }
+    }
+
+    private synchronized void releaseWakeLock() {
+        if (wakeLock != null && wakeLock.isHeld()) {
+            wakeLock.release();
+        }
+        wakeLock = null;
+    }
+
+    private synchronized void acquireWifiLockIfEnabled() {
         AppSettings settings = new AppSettings(this);
         if (settings.isKeepWifiAwake() && wifiLock == null) {
             WifiManager wm = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
@@ -456,10 +576,9 @@ public final class ServerService extends Service {
         }
     }
 
-    private void releaseLocks() {
-        if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+    private synchronized void releaseLocks() {
+        releaseWakeLock();
         if (wifiLock != null && wifiLock.isHeld()) wifiLock.release();
-        wakeLock = null;
         wifiLock = null;
     }
 
@@ -476,6 +595,21 @@ public final class ServerService extends Service {
                 CHANNEL_UPLOADS, "Uploads", NotificationManager.IMPORTANCE_DEFAULT));
         nm.createNotificationChannel(new NotificationChannel(
                 CHANNEL_ATTENTION, "Attention", NotificationManager.IMPORTANCE_DEFAULT));
+        nm.createNotificationChannel(new NotificationChannel(
+                CHANNEL_MESSAGES, "Messages", NotificationManager.IMPORTANCE_DEFAULT));
+    }
+
+    private void postUploadNotification(String shareId, String text) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        Notification n = new NotificationCompat.Builder(this, CHANNEL_UPLOADS)
+                .setSmallIcon(R.drawable.ic_server)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(text)
+                .setGroup("uploads_" + shareId)
+                .setAutoCancel(true)
+                .build();
+        nm.notify((int) (System.currentTimeMillis() & 0x7FFF), n);
     }
 
     private void postAttentionNotification(String message) {
@@ -487,7 +621,7 @@ public final class ServerService extends Service {
                 .setContentText(message)
                 .setAutoCancel(true)
                 .build();
-        nm.notify((int) (System.currentTimeMillis() & 0xFFFF), n);
+        nm.notify((int) ((System.currentTimeMillis() & 0x7FFF) + 32768), n);
     }
 
     private Notification buildNotification(String summary) {
@@ -524,6 +658,9 @@ public final class ServerService extends Service {
         runningShares.clear();
         if (cloudflareConnector != null) cloudflareConnector.stop();
         if (quickTunnel != null) quickTunnel.stop();
+        if (healthMonitor != null) healthMonitor.stop();
+        HttpServer.setActivityHook(null);
+        HttpServer.setThermalSlowdown(false);
         if (connectivityManager != null && networkCallback != null) {
             try {
                 connectivityManager.unregisterNetworkCallback(networkCallback);

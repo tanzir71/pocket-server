@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/standbyRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ps_standby"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/standbyContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="36dp">
+
+        <TextView
+            android:id="@+id/standbyClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:alpha="0.42"
+            android:textAppearance="@style/TextAppearance.PS.Clock"
+            android:textColor="@color/ps_on_pass" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <dev.tanzir.pocketserver.ui.widget.StatusLedView
+                android:id="@+id/standbyLed"
+                android:layout_width="16dp"
+                android:layout_height="16dp" />
+
+            <TextView
+                android:id="@+id/standbyHeadline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:alpha="0.60"
+                android:textAppearance="@style/TextAppearance.PS.TitleM"
+                android:textColor="@color/ps_on_pass" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/standbyNews"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:alpha="0.38"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.PS.BodyS"
+            android:textColor="@color/ps_on_pass" />
+
+        <TextView
+            android:id="@+id/standbyFooterStats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:alpha="0.38"
+            android:textAppearance="@style/TextAppearance.PS.BodyS"
+            android:textColor="@color/ps_on_pass" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/standbyHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="32dp"
+        android:layout_marginBottom="36dp"
+        android:alpha="0.38"
+        android:gravity="center"
+        android:text="Tap to wake. The text moves a little every minute so the screen never burns in."
+        android:textAppearance="@style/TextAppearance.PS.Caption"
+        android:textColor="@color/ps_on_pass" />
+</FrameLayout>
