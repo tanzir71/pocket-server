@@ -289,6 +289,15 @@
                             android:text="@string/domain_helper"
                             android:textAppearance="@style/TextAppearance.PS.Caption" />
                     </LinearLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/connectDomainBtn"
+                        style="@style/Widget.PS.Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/connect_domain"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <!-- Amber video warning -->

@@ -8,7 +8,7 @@ Update this at the end of every milestone, and commit it in the same commit as t
 | M1 New HTTP core | done | m1 | Implemented http/ core (HttpServer, Connection, Request, Response, ChunkedInputStream, Router, AuthGate, FileHandler, ListingHandler, Pages, Mime, ShareStorage, FileStorage, SafStorage, MiniJson) and PasswordHasher; swapped ServerService off LanHttpServer; all JVM tests & lint green. |
 | M2 Visitor web and file features | done | m2 | Implemented UploadHandler (resumable 32 MiB chunks, persistence, unique names, stale cleanup), ZipHandler, ThumbHandler, ActivityLog, ListingHandler JSON/search/mkdir/rename/delete, guest links, full W1/W1b/W1c/W1d/W1e/W2/W3 visitor web + self-hosted fonts; all JVM tests & checks green. |
 | M3 Data model and new app UI | done | m3 | Implemented ShareConfig v2 + AtomicFile ShareRepository, Migration from v1.1, Keystore SecretStore for share passwords, ReachClassifier, MDC 1.14 Expressive theme + design tokens + 33 Lucide vectors, custom widgets (StatusLedView, PassView, ReachStripView, ChoiceRowView, ToggleRowView), ZXing QrBitmap + PassRenderer, and all M3 screens (Welcome, Main+Shares, ShareEditor 2-step + edit, ShareDetail, SendPassSheet, PassFullscreen, Settings); all JVM tests & lint green. |
-| M4 Reach | not started | | |
+| M4 Reach | done | m4 | Implemented ReachFragment (06), DomainSetupActivity (07), DomainManageActivity, CloudflareApi (verify, zones, DNS probe, comments, cache/purge/analytics ready), DomainStore, DomainProvisioner, QuickTunnel, RouteMonitor + Nearby devices flow; all fixture & state-machine JVM tests and lint green. |
 | M5 Health | not started | | |
 | M5b Website hosting | not started | | |
 | M6 Release and landing | not started | | |
@@ -47,6 +47,7 @@ Record any choice you made where this handoff left room, for example a theme nam
 
 - M0: Stored paths in `cloudflared-android/checksums.txt` as `app/src/main/jniLibs/<abi>/libcloudflared.so` so `sha256sum -c cloudflared-android/checksums.txt` works directly from repo root after placement and matches `verifyCloudflared`.
 - M0: Replaced `android:textStyle="bold"` with `sans-serif-medium` in imported v1.1 XML layouts and `font-weight: 600-900` with `500` in imported v1.1 `docs/styles.css` so `scripts/check.sh` passes cleanly from M0 onward (replaced completely in M3 and M6).
+- M4: Confirmed Cloudflare API token template deep-link format (`https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=...&accountId=*&zoneId=all&name=Pocket%20Server`) with `argotunnel:edit`, `dns:edit`, `zone:read`, `cache_rules:edit`, `cache_purge:edit`, and `analytics:read` pre-filled in `CloudflareApi.TOKEN_TEMPLATE_URL`.
 
 ## Owner decisions still open
 

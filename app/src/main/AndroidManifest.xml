@@ -58,6 +58,14 @@
             android:name=".ui.SettingsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.DomainSetupActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.DomainManageActivity"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

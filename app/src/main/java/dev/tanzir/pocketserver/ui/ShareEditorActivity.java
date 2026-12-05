@@ -18,10 +18,10 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 
-import dev.tanzir.pocketserver.CloudflareConfig;
 import dev.tanzir.pocketserver.NetworkAddresses;
 import dev.tanzir.pocketserver.R;
 import dev.tanzir.pocketserver.ServerService;
+import dev.tanzir.pocketserver.cloudflare.DomainStore;
 import dev.tanzir.pocketserver.data.PasswordHasher;
 import dev.tanzir.pocketserver.data.PublicMode;
 import dev.tanzir.pocketserver.data.Reach;
@@ -60,6 +60,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
     private MaterialButtonToggleGroup publicModeToggle;
     private TextView quickNoteText;
     private View domainFieldGroup;
+    private View connectDomainBtn;
     private EditText hostnameInput;
     private TextView videoWarningNote;
 
@@ -112,7 +113,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_share_editor);
         repo = new ShareRepository(this);
-        cfZoneName = CloudflareConfig.load(this).zoneName;
+        cfZoneName = new DomainStore(this).load(this).zoneName();
 
         bindViews();
         setupChoices();
@@ -170,6 +171,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         publicModeToggle = findViewById(R.id.publicModeToggle);
         quickNoteText = findViewById(R.id.quickNoteText);
         domainFieldGroup = findViewById(R.id.domainFieldGroup);
+        connectDomainBtn = findViewById(R.id.connectDomainBtn);
         hostnameInput = findViewById(R.id.hostnameInput);
         videoWarningNote = findViewById(R.id.videoWarningNote);
 
@@ -215,6 +217,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
             selectedPublicMode = (checkedId == R.id.modeDomainBtn) ? PublicMode.DOMAIN : PublicMode.QUICK;
             updatePublicModeUi();
         });
+        connectDomainBtn.setOnClickListener(v -> startActivity(new Intent(this, DomainSetupActivity.class)));
 
         togglePassword.bind(getString(R.string.toggle_password), getString(R.string.toggle_password_helper), true);
         toggleUploads.bind(getString(R.string.toggle_uploads), getString(R.string.toggle_uploads_helper), false);
@@ -362,10 +365,23 @@ public final class ShareEditorActivity extends AppCompatActivity {
         );
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cfZoneName = new DomainStore(this).load(this).zoneName();
+        if (!cfZoneName.isEmpty() && hostnameInput.getText().toString().isBlank()) {
+            String slug = ShareConfig.slugify(nameInput.getText().toString());
+            hostnameInput.setText(slug + "." + cfZoneName);
+        }
+        updateReachUi();
+    }
+
     private void updatePublicModeUi() {
         boolean isQuick = selectedPublicMode == PublicMode.QUICK;
+        boolean hasDomain = !cfZoneName.isEmpty();
         quickNoteText.setVisibility(isQuick ? View.VISIBLE : View.GONE);
-        domainFieldGroup.setVisibility(isQuick ? View.GONE : View.VISIBLE);
+        domainFieldGroup.setVisibility(!isQuick && hasDomain ? View.VISIBLE : View.GONE);
+        connectDomainBtn.setVisibility(!isQuick && !hasDomain ? View.VISIBLE : View.GONE);
         if (isQuick) {
             ShareConfig existing = repo.findQuickTunnelUser(editing != null ? editing.id : "");
             if (existing != null) {

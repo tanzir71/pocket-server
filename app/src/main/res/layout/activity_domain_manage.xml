@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/ps_bg"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/domainManageToolbar"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@color/ps_bg"
+        app:navigationContentDescription="@string/back_desc"
+        app:navigationIcon="@drawable/ic_arrow_left"
+        app:title="My domain"
+        app:titleTextAppearance="@style/TextAppearance.PS.TitleL" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingBottom="32dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_surface_card"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Domain"
+                    android:textAppearance="@style/TextAppearance.PS.Caption" />
+
+                <TextView
+                    android:id="@+id/manageZoneName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.PS.CodeAddressL" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Tunnel"
+                    android:textAppearance="@style/TextAppearance.PS.Caption" />
+
+                <TextView
+                    android:id="@+id/manageTunnelName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/TextAppearance.PS.CodeAddress" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/dnsLimitWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_amber_note"
+                android:padding="14dp"
+                android:textAppearance="@style/TextAppearance.PS.BodyS"
+                android:textColor="@color/ps_amber"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Addresses using this domain"
+                android:textAppearance="@style/TextAppearance.PS.TitleM" />
+
+            <LinearLayout
+                android:id="@+id/manageHostnamesCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_surface_card"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/disconnectDomainBtn"
+                style="@style/Widget.PS.Button.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="Disconnect domain"
+                android:textColor="@color/ps_brick" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

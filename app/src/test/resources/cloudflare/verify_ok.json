@@ -1,0 +1,14 @@
+{
+  "result": {
+    "id": "tok_test_001",
+    "status": "active"
+  },
+  "success": true,
+  "errors": [],
+  "messages": [
+    {
+      "code": 10000,
+      "message": "This API Token is valid and active"
+    }
+  ]
+}

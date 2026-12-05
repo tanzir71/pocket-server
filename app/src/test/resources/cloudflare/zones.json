@@ -1,0 +1,28 @@
+{
+  "result": [
+    {
+      "id": "zone_11111111",
+      "name": "example.test",
+      "status": "active",
+      "account": {
+        "id": "acc_99999999",
+        "name": "Personal Account"
+      }
+    },
+    {
+      "id": "zone_22222222",
+      "name": "studio.test",
+      "status": "active",
+      "account": {
+        "id": "acc_99999999",
+        "name": "Personal Account"
+      }
+    }
+  ],
+  "success": true,
+  "errors": [],
+  "result_info": {
+    "count": 2,
+    "total_count": 2
+  }
+}
