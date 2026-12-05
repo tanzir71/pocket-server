@@ -4,7 +4,7 @@ Update this at the end of every milestone, and commit it in the same commit as t
 
 | Milestone | Status | Commit | Notes |
 |---|---|---|---|
-| M0 One public repo | not started | | |
+| M0 One public repo | done with blockers | m0 | Fresh public repo (638 KB .git), cloudflared-2026.8.3-ps1 / v1.0.0 / v1.1.0 releases uploaded, Pages live on /docs, legacy repos archived private. Signing key not found on disk. |
 | M1 New HTTP core | not started | | |
 | M2 Visitor web and file features | not started | | |
 | M3 Data model and new app UI | not started | | |
@@ -27,7 +27,7 @@ Use these status values:
 
 Use one line per blocker, in this format: what it is, what you tried, and what the owner needs to do.
 
--
+- BLOCKED: signing key not found; release builds stay unsigned until the owner restores keystore.properties. Searched user profile, Desktop, Documents, Downloads, and D:\ dev folders for `keystore.properties` and `*.jks`/`*.keystore`; extracted the existing v1.1.0 certificate SHA-256 (`8ff2792d50390ffa3bd5e6bc14023990230f8f863094db3a54570dff3095a7ff`) into `scripts/release-cert.sha256`. Owner needs to restore `keystore.properties` and the release keystore before signing v2.0.0.
 
 ## Needs a device
 
@@ -45,7 +45,8 @@ List anything that can only be confirmed on a real phone, with what to check and
 
 Record any choice you made where this handoff left room, for example a theme name fallback or which Cloudflare token link format you used.
 
--
+- M0: Stored paths in `cloudflared-android/checksums.txt` as `app/src/main/jniLibs/<abi>/libcloudflared.so` so `sha256sum -c cloudflared-android/checksums.txt` works directly from repo root after placement and matches `verifyCloudflared`.
+- M0: Replaced `android:textStyle="bold"` with `sans-serif-medium` in imported v1.1 XML layouts and `font-weight: 600-900` with `500` in imported v1.1 `docs/styles.css` so `scripts/check.sh` passes cleanly from M0 onward (replaced completely in M3 and M6).
 
 ## Owner decisions still open
 
