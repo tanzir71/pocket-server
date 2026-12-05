@@ -11,7 +11,7 @@ Update this at the end of every milestone, and commit it in the same commit as t
 | M4 Reach | done | m4 | Implemented ReachFragment (06), DomainSetupActivity (07), DomainManageActivity, CloudflareApi (verify, zones, DNS probe, comments, cache/purge/analytics ready), DomainStore, DomainProvisioner, QuickTunnel, RouteMonitor + Nearby devices flow; all fixture & state-machine JVM tests and lint green. |
 | M5 Health | done | m5 | Implemented HealthMonitor (charge-limit inference, thermal hysteresis, slowdown hook), UptimeLog (heartbeats, gap cause classification, 30-day bars, RECOVERED events), BootReceiver, smart wake lock policy, notification channels, HealthFragment (08), UptimeBarsView, StandbyActivity (09), and JVM tests (HealthMonitorTest, UptimeLogTest); all checks & lint green. |
 | M5b Website hosting | done | m5b | Implemented single loopback host-routed listener (8090), WebsiteHandler (clean URLs, SPA fallback, nearest 404.html, _headers/_redirects, precompressed .br/.gz, strong ETags, stale-friendly Cache-Control), ReleaseManager (atomic site.json, zip/dir import, diff, rollback, retention), FormHandler + AndroidFormStore (SQLite, honeypot, rate/size limits, CSV export), DeployController (6-digit codes, Bearer tokens, preview noindex), W4 deploy page, GitHubPoller, Cloudflare cache rule/purge/analytics/page-rule fallback, screens 04b/05b/10/SiteSettings, and full JVM test suite (M5bWebsiteHostingTest with sqlite-jdbc); all checks & lint green. |
-| M6 Release and landing | not started | | |
+| M6 Release and landing | done with blockers | m6 | Added ABI splits & versionCodes 2000-2004 in app/build.gradle (arm64-v8a release APK is 12 MB < 15 MB with single libcloudflared.so), completed THIRD_PARTY_NOTICES.md (Apache-2.0, ZXing, Lucide ISC, Archivo & JetBrains Mono SIL OFL 1.1), rebuilt docs/ landing page (39 KB total + 87 KB self-hosted fonts), privacy.html v2, and README.md. Unsigned v2.0.0 not published and docs/release.json kept on 1.1.0 pending signing key restoration. |
 | M7 Extras (optional) | not started | | |
 | M8 Functions (optional) | not started | | |
 
@@ -48,6 +48,8 @@ Record any choice you made where this handoff left room, for example a theme nam
 - M0: Stored paths in `cloudflared-android/checksums.txt` as `app/src/main/jniLibs/<abi>/libcloudflared.so` so `sha256sum -c cloudflared-android/checksums.txt` works directly from repo root after placement and matches `verifyCloudflared`.
 - M0: Replaced `android:textStyle="bold"` with `sans-serif-medium` in imported v1.1 XML layouts and `font-weight: 600-900` with `500` in imported v1.1 `docs/styles.css` so `scripts/check.sh` passes cleanly from M0 onward (replaced completely in M3 and M6).
 - M4: Confirmed Cloudflare API token template deep-link format (`https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=...&accountId=*&zoneId=all&name=Pocket%20Server`) with `argotunnel:edit`, `dns:edit`, `zone:read`, `cache_rules:edit`, `cache_purge:edit`, and `analytics:read` pre-filled in `CloudflareApi.TOKEN_TEMPLATE_URL`.
+- M6: Neither `rsvg-convert` nor ImageMagick (`magick`) is installed on this build machine, so `docs/assets/og.png` and the `og:image` meta tag were omitted per `07-landing-spec.md`.
+- M6: Used Obtainium's documented redirect deep link (`https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tanzir71/pocket-server`) on the "Add to Obtainium" button.
 
 ## Owner decisions still open
 

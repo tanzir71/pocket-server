@@ -1,35 +1,41 @@
-const versionTargets = document.querySelectorAll('[data-release-version]');
-const shaTargets = document.querySelectorAll('[data-release-sha]');
-const sizeTargets = document.querySelectorAll('[data-release-size]');
-const copyButton = document.querySelector('[data-copy-checksum]');
-let checksum = '';
-
-fetch('release.json')
-  .then((response) => {
-    if (!response.ok) throw new Error('Release metadata unavailable');
-    return response.json();
-  })
-  .then((release) => {
-    versionTargets.forEach((target) => { target.textContent = release.version; });
-    checksum = release.sha256;
-    shaTargets.forEach((target) => { target.textContent = checksum; });
-    if (release.sizeBytes) {
-      const size = `${(release.sizeBytes / 1024 / 1024).toFixed(1)} MB download`;
-      sizeTargets.forEach((target) => { target.textContent = size; });
-    }
-  })
-  .catch(() => {
-    shaTargets.forEach((target) => { target.textContent = 'See checksum file'; });
-  });
-
-copyButton?.addEventListener('click', async () => {
-  if (!checksum) return;
-  try {
-    await navigator.clipboard.writeText(checksum);
-    const label = copyButton.querySelector('span');
-    label.textContent = 'Copied';
-    window.setTimeout(() => { label.textContent = 'Copy'; }, 1600);
-  } catch {
-    window.location.href = 'https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk.sha256';
+(function () {
+  function fmtSize(bytes) {
+    if (!bytes || bytes <= 0) return '';
+    return (bytes / 1048576).toFixed(1).replace(/\.0$/, '') + ' MB';
   }
-});
+
+  fetch('release.json', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data) return;
+      var assets = Array.isArray(data.assets) ? data.assets : [];
+      var primary = null;
+      for (var i = 0; i < assets.length; i++) {
+        if (assets[i].abi === data.primary) { primary = assets[i]; break; }
+      }
+      if (!primary && assets.length) primary = assets[0];
+
+      var version = data.version || '';
+      var size = fmtSize(primary ? primary.sizeBytes : data.sizeBytes);
+      var sha = (primary && primary.sha256) || data.sha256 || '';
+      var url = (primary && primary.url) || data.releasesUrl || '';
+      var releasesUrl = data.releasesUrl || 'https://github.com/tanzir71/pocket-server/releases';
+
+      document.querySelectorAll('[data-release="version"]').forEach(function (el) {
+        if (version) el.textContent = version;
+      });
+      document.querySelectorAll('[data-release="size"]').forEach(function (el) {
+        if (size) el.textContent = size;
+      });
+      document.querySelectorAll('[data-release="sha"]').forEach(function (el) {
+        if (sha) el.textContent = sha;
+      });
+      document.querySelectorAll('[data-release="url"]').forEach(function (el) {
+        if (url) el.setAttribute('href', url);
+      });
+      document.querySelectorAll('[data-release="releases"]').forEach(function (el) {
+        el.setAttribute('href', releasesUrl);
+      });
+    })
+    .catch(function () {});
+})();

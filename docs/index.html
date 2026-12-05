@@ -2,181 +2,439 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d3b2e">
-  <meta name="description" content="Turn a spare Android phone into a password-protected multi-site server for your home network, Tailscale, or Cloudflare Tunnel.">
-  <meta property="og:title" content="Pocket Server for Android">
-  <meta property="og:description" content="Host multiple folder-backed sites over LAN, Tailscale, or HTTPS through Cloudflare Tunnel.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pocket Server — Websites, file shares and drop boxes, served from a spare phone</title>
+  <meta name="description" content="Pocket Server turns an old Android phone into a small, always-on server. Publish a site on your own domain with forms that land on the phone, hand out folders with a pass, and let clients send you files.">
+  <meta property="og:title" content="Pocket Server">
+  <meta property="og:description" content="Websites, file shares and drop boxes, served from a spare phone.">
   <meta property="og:type" content="website">
-  <title>Pocket Server — your spare phone, quietly useful</title>
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
-    <a class="brand" href="#top" aria-label="Pocket Server home">
-      <img src="assets/icon.svg" width="38" height="38" alt="">
-      <span>Pocket Server</span>
-    </a>
-    <nav aria-label="Primary navigation">
-      <a href="#how-it-works">How it works</a>
-      <a href="#security">Security</a>
-      <a href="#install">Install</a>
-    </nav>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="8" rx="2"/>
+            <rect x="2" y="13" width="20" height="8" rx="2"/>
+            <line x1="6" y1="7" x2="6.01" y2="7"/>
+            <line x1="6" y1="17" x2="6.01" y2="17"/>
+          </svg>
+        </span>
+        <span>Pocket Server</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main">
+        <a href="#kinds">How it works</a>
+        <a href="#reach">Reach</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/tanzir71/pocket-server">Source code</a>
+        <a class="btn btn-primary" href="#install">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Download APK
+        </a>
+      </nav>
+
+      <details class="nav-mobile">
+        <summary>Menu</summary>
+        <div class="mobile-sheet">
+          <a href="#kinds">How it works</a>
+          <a href="#reach">Reach</a>
+          <a href="#privacy">Privacy</a>
+          <a href="https://github.com/tanzir71/pocket-server">Source code</a>
+          <a class="btn btn-primary" href="#install">Download APK</a>
+        </div>
+      </details>
+    </div>
   </header>
 
   <main id="main">
-    <section class="hero" id="top">
-      <div class="hero-copy">
-        <p class="eyebrow">A multi-site server, without buying another computer</p>
-        <h1>Your spare phone,<br><em>quietly useful.</em></h1>
-        <p class="lede">Pocket Server turns an Android phone into a password-protected multi-site server. Share folders at home, reach them privately with Tailscale, or publish selected hostnames through Cloudflare Tunnel.</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk" download>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
-            Download APK
-          </a>
-          <a class="button button-secondary" href="#install">Installation guide</a>
+    <!-- 2. Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Websites, file shares and drop boxes, served from a spare phone.</h1>
+          <p class="lead">Pocket Server turns an old Android phone into a small, always-on server. Publish a site on your own domain with forms that land on the phone, hand out folders with a pass, and let clients send you files. On your Wi-Fi, your own devices or the open internet, with no hosting bill.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" data-release="url" href="https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk">Download for Android</a>
+            <a class="btn btn-secondary" href="https://github.com/tanzir71/pocket-server">Read the source</a>
+          </div>
+          <p class="hero-meta">Version <span data-release="version">1.1.0</span> for Android 7 and newer. <span data-release="size">37.5 MB</span>, signed, checksum on GitHub.</p>
         </div>
-        <p class="release-line">Version <span data-release-version>1.1.0</span> · Android 7.0+ · <span data-release-size>download size</span></p>
-      </div>
 
-      <div class="phone-stage" aria-label="Pocket Server app preview">
-        <div class="signal signal-one"></div>
-        <div class="signal signal-two"></div>
-        <figure class="phone">
-          <div class="speaker"></div>
-          <img src="assets/app-home.png" alt="Pocket Server running two independent folder-backed sites with live editing and remote-access settings">
-        </figure>
-        <div class="floating-note"><span></span> Ready when you are</div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="phone">
+            <p class="phone-clock">9:41</p>
+            <div class="phone-live">
+              <span class="led"></span>
+              <span>4 shares live</span>
+            </div>
+            <div class="phone-list">
+              <div>
+                <div class="phone-item-title">Portfolio site</div>
+                <div class="phone-item-sub">312 visits today</div>
+              </div>
+              <div>
+                <div class="phone-item-title">Client uploads</div>
+                <div class="phone-item-sub">3 new files</div>
+              </div>
+              <div>
+                <div class="phone-item-title">Family photos</div>
+                <div class="phone-item-sub">24 downloads</div>
+              </div>
+              <div>
+                <div class="phone-item-title">Contact form</div>
+                <div class="phone-item-sub">2 new messages</div>
+              </div>
+            </div>
+            <div class="phone-foot">Up 14 days. 80%, 31 °C</div>
+          </div>
+
+          <div class="pass-card pass-back">
+            <div class="pass-title">Client uploads</div>
+            <div class="pass-sub">Upload only. Open to anyone with the link.</div>
+            <div class="pass-field-label">Address</div>
+            <div class="pass-field-val">drop.tanziro.com</div>
+            <div class="pass-field-label">Password</div>
+            <div class="pass-field-val">cedar-4812-mint</div>
+          </div>
+
+          <div class="pass-card pass-front">
+            <div class="pass-title">Portfolio</div>
+            <div class="pass-sub">Website. Open to anyone.</div>
+            <div class="pass-qr">
+              <span></span><span></span><span class="o"></span><span></span><span></span>
+              <span></span><span class="o"></span><span></span><span class="o"></span><span></span>
+              <span class="o"></span><span></span><span></span><span></span><span class="o"></span>
+              <span></span><span class="o"></span><span class="o"></span><span></span><span></span>
+              <span></span><span></span><span></span><span class="o"></span><span></span>
+            </div>
+            <div class="pass-field-label">Address</div>
+            <div class="pass-field-val">work.tanziro.com</div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="trust-strip" aria-label="Key qualities">
-      <div><strong>Multi-site</strong><span>Independent folders, ports, and passwords</span></div>
-      <div><strong>Private or public</strong><span>LAN, Tailscale, or Cloudflare HTTPS</span></div>
-      <div><strong>Read-only first</strong><span>Uploads are disabled by default</span></div>
-    </section>
-
-    <section class="section how" id="how-it-works">
-      <div class="section-heading">
-        <p class="eyebrow">Three calm steps</p>
-        <h2>From drawer phone to useful server</h2>
-        <p>No terminal, root access, or Linux knowledge required.</p>
-      </div>
-      <div class="steps">
-        <article>
-          <span class="step-number">01</span>
-          <div class="step-icon">⌁</div>
-          <h3>Add your sites</h3>
-          <p>Each site gets one Android-selected folder, its own port, password, and read/write setting.</p>
-        </article>
-        <article>
-          <span class="step-number">02</span>
-          <div class="step-icon">●</div>
-          <h3>Choose its reach</h3>
-          <p>Use home Wi‑Fi, install Tailscale for private remote access, or assign a Cloudflare hostname.</p>
-        </article>
-        <article>
-          <span class="step-number">03</span>
-          <div class="step-icon">↗</div>
-          <h3>Keep changing it live</h3>
-          <p>Add or edit sites while the server runs. Only the changed listener refreshes; the others stay available.</p>
-        </article>
+    <!-- 3. Fact strip -->
+    <section class="facts" aria-label="Core principles">
+      <div class="wrap grid-3">
+        <div>
+          <p class="fact-title">No account, no middleman</p>
+          <p class="fact-body">Visitors connect to your phone. Pocket Server runs no cloud service of its own.</p>
+        </div>
+        <div>
+          <p class="fact-title">Locked by default</p>
+          <p class="fact-body">Every new share is read-only and needs a password until you say otherwise.</p>
+        </div>
+        <div>
+          <p class="fact-title">Open source</p>
+          <p class="fact-body">All of it, from the phone app to this page, lives in one public repository.</p>
+        </div>
       </div>
     </section>
 
-    <section class="section split" id="security">
-      <div>
-        <p class="eyebrow">Small permission surface</p>
-        <h2>Your folders. Your routes. Your rules.</h2>
-        <p class="section-copy">Pocket Server does not include analytics, ads, or its own cloud storage. Android grants each site access only to its selected folder. Remote access remains off until you configure Tailscale or Cloudflare.</p>
+    <!-- 4. Kinds -->
+    <section class="sec" id="kinds">
+      <div class="wrap">
+        <h2>One phone, three jobs</h2>
+        <p class="lead">Each share is a folder on the phone with a job and an address of its own. Run as many as you like at once.</p>
+
+        <div class="grid-3 kinds-grid">
+          <div>
+            <div class="kind-illus" role="img" aria-label="Website preview showing work.tanziro.com">
+              <div class="illus-bar">work.tanziro.com</div>
+              <div class="illus-page">
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="illus-line accent"></div>
+                  <div class="illus-line"></div>
+                  <div class="illus-line short"></div>
+                </div>
+                <div class="illus-row">
+                  <span>Contact form</span>
+                  <span>Saves to phone</span>
+                </div>
+              </div>
+            </div>
+            <div class="kind-head">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+              </svg>
+              <h3>Website</h3>
+            </div>
+            <p class="kind-body">Publish a folder as a site on your own domain. Contact forms save to the phone and ping you, with no third-party service.</p>
+          </div>
+
+          <div>
+            <div class="kind-illus" role="img" aria-label="Drop box upload area">
+              <div class="illus-bar">drop.tanziro.com</div>
+              <div class="illus-drop">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span>Drop files to send</span>
+              </div>
+            </div>
+            <div class="kind-head">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+              </svg>
+              <h3>Drop box</h3>
+            </div>
+            <p class="kind-body">Clients and family send files straight to your phone. They never see what anyone else sent.</p>
+          </div>
+
+          <div>
+            <div class="kind-illus" role="img" aria-label="Folder file list and media browser">
+              <div class="illus-bar">photos.tanziro.com</div>
+              <div class="illus-row"><span>IMG_4021.jpg</span><span>4.2 MB</span></div>
+              <div class="illus-row"><span>Clip_08.mp4</span><span>86 MB</span></div>
+              <div class="illus-row"><span>Itinerary.pdf</span><span>1.1 MB</span></div>
+            </div>
+            <div class="kind-head">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+              </svg>
+              <h3>Folder to browse</h3>
+            </div>
+            <p class="kind-body">Photos, films and documents open in the browser. Video seeks instantly, and any selection downloads as one zip.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4b. Publishing -->
+    <section class="sec" id="publishing">
+      <div class="wrap">
+        <h2>Publish like a static host. Keep the server.</h2>
+        <p class="lead">Send your built site from any computer or phone. Every release is kept, and the bits a static host can't do run on the phone itself.</p>
+
+        <div class="grid-3 pub-cols">
+          <div class="pub-col">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+            <h3>Drop a folder or a zip</h3>
+            <p>From the deploy page in any browser, the phone's file picker, a one-line curl, or a GitHub branch the phone checks for you.</p>
+          </div>
+
+          <div class="pub-col">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <h3>Every release kept</h3>
+            <p>Publishing switches the whole site at once. The last ten releases stay on the phone, so going back is one tap.</p>
+          </div>
+
+          <div class="pub-col">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+            </svg>
+            <h3>Forms and data on the phone</h3>
+            <p>Contact forms save to an SQLite file on the phone and notify you. Export them as CSV whenever you like.</p>
+          </div>
+        </div>
+
+        <pre class="cmd-box">curl -T site.zip https://work.tanziro.com/_ps/deploy -H "Authorization: Bearer $POCKET_TOKEN"</pre>
+      </div>
+    </section>
+
+    <!-- 5. Reach -->
+    <section class="sec" id="reach">
+      <div class="wrap">
+        <h2>Choose how far it travels</h2>
+        <p class="lead">Every share has one reach. Start on your Wi-Fi and widen it when you need to. None of these touch your router.</p>
+
+        <div class="reach-scale">
+          <div class="reach-line" aria-hidden="true"></div>
+          <div class="grid-3">
+            <div class="reach-stop">
+              <div class="reach-dot" aria-hidden="true"></div>
+              <h3>This Wi-Fi</h3>
+              <p class="kind-body">Anyone on the same network as the phone.</p>
+              <p class="reach-needs">Needs: Nothing to set up</p>
+            </div>
+            <div class="reach-stop">
+              <div class="reach-dot" aria-hidden="true"></div>
+              <h3>My devices</h3>
+              <p class="kind-body">Your laptops and phones, privately, through Tailscale.</p>
+              <p class="reach-needs">Needs: A free Tailscale account</p>
+            </div>
+            <div class="reach-stop">
+              <div class="reach-dot filled" aria-hidden="true"></div>
+              <h3>Anyone with the link</h3>
+              <p class="kind-body">A public HTTPS address that works behind carrier NAT.</p>
+              <p class="reach-needs">Needs: Your domain on Cloudflare, or a temporary quick address</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Left alone -->
+    <section class="sec sec-black" id="left-alone">
+      <div class="wrap">
+        <h2>Built to sit on a shelf for months</h2>
+        <p class="lead">Phones left on a charger swell, overheat and get put to sleep by the system. Pocket Server watches for all three.</p>
+
+        <div class="grid-3 black-grid">
+          <div class="black-item">
+            <svg class="black-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="1" y="6" width="18" height="12" rx="2"/><line x1="23" y1="13" x2="23" y2="11"/><path d="M11 6l-2 6h4l-2 6"/>
+            </svg>
+            <h3>Battery guard</h3>
+            <p>Points you to your phone's own charge limit, checks it is working, and warns when the battery runs warm.</p>
+          </div>
+          <div class="black-item">
+            <svg class="black-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <h3>Comes back by itself</h3>
+            <p>Restarts after power cuts and reboots, reconnects its tunnel and logs the gap so you can see it happened.</p>
+          </div>
+          <div class="black-item">
+            <svg class="black-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <h3>Standby screen</h3>
+            <p>A dim status that drifts every minute, so a shelved phone shows it is alive without burning in.</p>
+          </div>
+        </div>
+
+        <!-- Illustrative example uptime line -->
+        <div class="live-line">
+          <span class="led" aria-hidden="true"></span>
+          <span>Up 14 days on a 2021 Pixel 6a. One 40-second gap after a power cut.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Privacy -->
+    <section class="sec" id="privacy">
+      <div class="wrap privacy-grid">
+        <div>
+          <h2>Private unless you say otherwise</h2>
+          <p class="lead">Your files stay on the phone. Only the people you hand a pass to can open them.</p>
+        </div>
+
         <ul class="check-list">
-          <li>A separate password protects every site</li>
-          <li>Downloads enabled; uploads off until you allow them</li>
-          <li>Failed public sign-ins are rate-limited and temporarily blocked</li>
-          <li>Cloudflare credentials are encrypted with Android Keystore</li>
-          <li>Persistent notification with an immediate stop action</li>
-          <li>Signing checksum published beside every APK</li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Only folders you pick are reachable. Nothing else on the phone is.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>New shares are read-only and need a password.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Passwords and Cloudflare tokens are encrypted with Android Keystore.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Ten wrong passwords pause sign-in for 15 minutes.</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>No analytics, no ads, no account, no Pocket Server cloud.</span>
+          </li>
         </ul>
       </div>
-      <aside class="honest-card">
-        <p class="card-label">Internet access is opt-in</p>
-        <h3>No router port forwarding</h3>
-        <p>Tailscale carries private traffic inside its encrypted network. Cloudflare Tunnel makes an outbound connection and provides HTTPS at your chosen hostname. Never forward a Pocket Server port directly from your router.</p>
-        <a href="privacy.html">Read the privacy note →</a>
-      </aside>
     </section>
 
-    <section class="section install" id="install">
-      <div class="install-heading">
-        <p class="eyebrow">Install safely</p>
-        <h2>One APK. One minute.</h2>
-      </div>
-      <ol class="install-list">
-        <li>
-          <span>1</span>
-          <div><h3>Download the APK</h3><p>Use the button below directly on the Android phone you want to turn into a server.</p></div>
-        </li>
-        <li>
-          <span>2</span>
-          <div><h3>Allow this installation</h3><p>If Android asks, allow your browser to install this one unknown app. You can turn that permission off again afterward.</p></div>
-        </li>
-        <li>
-          <span>3</span>
-          <div><h3>Add sites and choose their routes</h3><p>Select folders, keep the phone on power, then use LAN addresses immediately or configure Tailscale and Cloudflare from the app.</p></div>
-        </li>
-      </ol>
-      <div class="download-panel">
-        <div>
-          <img src="assets/icon.svg" width="56" height="56" alt="">
-          <div><strong>Pocket Server <span data-release-version>1.1.0</span></strong><span>Android 7.0 and newer · Tailscale requires Android 8.0+</span></div>
+    <!-- 8. Install -->
+    <section class="sec" id="install">
+      <div class="wrap">
+        <h2>Install it in a minute</h2>
+
+        <div class="grid-3 steps-grid">
+          <div class="step-item">
+            <span class="step-num">1</span>
+            <h3>Download the APK on the phone</h3>
+            <p>Use the button here, or add the repository to Obtainium for automatic updates.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">2</span>
+            <h3>Allow this one install</h3>
+            <p>Android asks once whether your browser may install apps. Say yes for this file.</p>
+          </div>
+          <div class="step-item">
+            <span class="step-num">3</span>
+            <h3>Create a share</h3>
+            <p>Pick a folder, choose who can open it and send them the pass.</p>
+          </div>
         </div>
-        <a class="button button-primary" href="https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk" download>Download APK</a>
-        <button class="checksum" type="button" data-copy-checksum aria-label="Copy APK SHA-256 checksum">
-          SHA-256 <code data-release-sha>loading…</code><span>Copy</span>
-        </button>
+
+        <div class="dl-box">
+          <h3>Pocket Server <span data-release="version">1.1.0</span></h3>
+          <p class="kind-body">For Android 7 or newer. <span data-release="size">37.5 MB</span>. Other builds are on the <a data-release="releases" href="https://github.com/tanzir71/pocket-server/releases">releases page</a>.</p>
+          <div class="dl-sha" data-release="sha">98601ed6de97bbc5ce2d8fce99d0dbb3434283be9b877fd59062dbbf85140f84</div>
+          <div class="dl-actions">
+            <a class="btn btn-primary" data-release="url" href="https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk">Download APK</a>
+            <a class="btn btn-secondary" href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/tanzir71/pocket-server">Add to Obtainium</a>
+          </div>
+        </div>
+
+        <!-- Uncomment once Google's Android developer verification rollout reaches users in 2027:
+        <p class="hero-meta">If Android says this app is from an unverified developer, see the <a href="https://github.com/tanzir71/pocket-server#install">install notes on GitHub</a>.</p>
+        -->
       </div>
-      <p class="verification-note">On Android 17 and newer, Android may also ask for local-network access. Future broad distribution may require the developer and package name to be registered through Android developer verification; APK hosting remains here on GitHub.</p>
     </section>
 
-    <section class="section faq">
-      <div class="section-heading compact">
-        <p class="eyebrow">Useful limits</p>
-        <h2>What Pocket Server is—and isn’t</h2>
-      </div>
-      <div class="faq-grid">
-        <details>
-          <summary>Can it replace a Raspberry Pi?</summary>
-          <p>For simple file sharing, often yes. It is not a Docker host, a multi-drive NAS, or a good choice for heavy media transcoding.</p>
-        </details>
-        <details>
-          <summary>Can people reach it from the internet?</summary>
-          <p>Yes. Tailscale gives your approved devices private encrypted access. Cloudflare Tunnel gives selected sites an HTTPS hostname using Cloudflare account details you provide. Direct router port forwarding remains unsupported.</p>
-        </details>
-        <details>
-          <summary>Can it host more than one folder or site?</summary>
-          <p>Yes. Every site has an independent folder, port, password, upload policy, and optional public hostname. Changes apply while the other sites continue serving.</p>
-        </details>
-        <details>
-          <summary>Will it keep running with the screen off?</summary>
-          <p>The foreground service and Wi‑Fi lock are designed for that. Some manufacturers still apply aggressive battery controls, so exclude Pocket Server from battery optimization if needed.</p>
-        </details>
-        <details>
-          <summary>Why does Android warn about the APK?</summary>
-          <p>The app is downloaded from GitHub instead of an app store. Confirm the SHA-256 checksum above if you want to verify the file before installing.</p>
-        </details>
+    <!-- 9. Questions -->
+    <section class="sec" id="questions">
+      <div class="wrap">
+        <h2>What it is, and what it isn't</h2>
+
+        <div class="faq-grid">
+          <div class="faq-item">
+            <h3>Can it host my website?</h3>
+            <p>Yes. Connect a domain you keep on Cloudflare, drop in the folder with your site and it is live on HTTPS. Updates are one more drop, and the last few versions stay ready to roll back.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Is a phone better than free hosting?</h3>
+            <p>For a busy public brochure site, a free static host has the edge on speed and uptime. A phone wins when the site needs a server: forms, private pages, local files, offline use or simply owning the machine.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Is it a backup?</h3>
+            <p>No. It shares folders that already live on the phone. Keep a copy of anything that matters somewhere else.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Can I stream films to friends over the internet?</h3>
+            <p>Over This Wi-Fi or My devices, yes. Cloudflare's free plan isn't meant for heavy video, so the app warns you first.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Do I need to open ports on my router?</h3>
+            <p>Never. Tailscale and Cloudflare connect outward from the phone, even on carrier NAT.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Which phones work?</h3>
+            <p>Android 7 or newer, and Android 8 or newer for Tailscale. An old phone with a healthy battery and a charger is ideal.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="brand"><img src="assets/icon.svg" width="32" height="32" alt=""><span>Pocket Server</span></div>
-    <p>A small home server made from hardware you already own.</p>
-    <div><a href="privacy.html">Privacy</a><a href="https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk">APK</a><a href="https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk.sha256">Checksum</a></div>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>Pocket Server is made by Tanzir at <a href="https://tanziro.com">tanziro.com</a></div>
+      <div class="footer-links">
+        <a href="https://github.com/tanzir71/pocket-server">Source on GitHub</a>
+        <a href="privacy.html">Privacy note</a>
+        <a data-release="releases" href="https://github.com/tanzir71/pocket-server/releases">Releases</a>
+      </div>
+    </div>
   </footer>
+
+  <script src="app.js"></script>
 </body>
 </html>

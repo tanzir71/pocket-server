@@ -2,40 +2,53 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d3b2e">
-  <meta name="description" content="Pocket Server privacy and network-security information.">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Privacy — Pocket Server</title>
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    .legal{width:min(760px,calc(100% - 40px));margin:60px auto 110px}.legal h1{font-size:clamp(2.8rem,6vw,4.8rem)}.legal h2{font-size:1.55rem;margin-top:46px}.legal p,.legal li{color:var(--muted)}.legal .summary{margin:28px 0;padding:24px;border-radius:20px;background:var(--cream);color:var(--forest);font-weight:700}.legal code{font-family:ui-monospace,'Cascadia Mono',monospace;font-size:.86em}
-  </style>
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="index.html"><img src="assets/icon.svg" width="38" height="38" alt=""><span>Pocket Server</span></a><a href="index.html">← Back home</a></header>
-  <main class="legal">
-    <p class="eyebrow">Plain-language privacy note</p>
-    <h1>Private by being small.</h1>
-    <p class="summary">Pocket Server contains no advertising, analytics, tracking SDK, developer-operated account system, or developer-operated cloud service. It serves selected Android folders to authenticated browsers over the routes you enable.</p>
-    <h2>Data the app accesses</h2>
-    <p>Each site can read files inside the folder you select through Android’s system folder picker. A folder grant does not let the app browse unrelated folders. If you enable uploads for a site, authenticated visitors can create files and folders inside that site’s selected folder.</p>
-    <h2>Data the app transmits</h2>
-    <p>File names, directory pages, downloads, uploads, and authorization headers travel between the phone and visiting browsers. Nothing is intentionally sent to the Pocket Server developer. The network providers involved depend on the route you select:</p>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="8" rx="2"/>
+            <rect x="2" y="13" width="20" height="8" rx="2"/>
+            <line x1="6" y1="7" x2="6.01" y2="7"/>
+            <line x1="6" y1="17" x2="6.01" y2="17"/>
+          </svg>
+        </span>
+        <span>Pocket Server</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="index.html">Back to home</a>
+        <a href="https://github.com/tanzir71/pocket-server">Source code</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap prose">
+    <h1>Privacy note</h1>
+    <p>Pocket Server runs no service of its own and collects nothing. There are no accounts, no analytics, no crash reporting and no ads.</p>
+
+    <h2>Activity on the phone</h2>
+    <p>The activity list (opens, downloads, uploads, form messages and blocked sign-ins) stays on the phone. It keeps the last 500 events per share, and the owner can clear it at any time.</p>
+    <p>Visitors' IP addresses appear only in that on-phone list and in saved form submissions, with the last part masked (for example, <code>103.4.118.x</code>) for blocked sign-ins and form entries.</p>
+
+    <h2>Credentials and folders</h2>
+    <p>Only folders you pick through Android's folder picker are reachable. Share passwords, deploy tokens and Cloudflare tokens are encrypted on the phone with Android Keystore.</p>
+    <p>If you connect a Cloudflare domain, the API token is used only to manage your tunnel, DNS records, cache rules and optional visit counts for your shares.</p>
+
+    <h2>Optional third-party networks</h2>
     <ul>
-      <li><strong>LAN:</strong> traffic goes directly over the local network using HTTP.</li>
-      <li><strong>Tailscale:</strong> the separate Tailscale app carries traffic inside its encrypted network and applies its own account and privacy terms.</li>
-      <li><strong>Cloudflare Tunnel:</strong> Cloudflare terminates public HTTPS and carries requests through the outbound tunnel. Cloudflare can process the request and file content under the Cloudflare account holder’s settings and terms.</li>
+      <li>Using <strong>My devices</strong> routes traffic privately through Tailscale under the <a href="https://tailscale.com/privacy-policy">Tailscale Privacy Policy</a>.</li>
+      <li>Using <strong>Anyone with the link</strong> routes traffic through Cloudflare under the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</li>
     </ul>
-    <h2>Network security</h2>
-    <p>The built-in server uses HTTP Basic authentication. LAN URLs are unencrypted and should be used only on a trusted network. Tailscale encrypts traffic between approved tailnet devices. Cloudflare provides public HTTPS before forwarding through its outbound tunnel. Never expose ports such as <code>8080</code> directly through router port forwarding. Public hostnames require passwords of at least 12 characters, and repeated failed sign-ins are temporarily blocked.</p>
-    <h2>Information stored on the phone</h2>
-    <p>Site names, selected folder URIs, ports, upload preferences, hostnames, and site passwords are stored in the app’s private Android preferences. If Cloudflare is enabled, its Account ID, Zone ID, tunnel metadata, and managed hostnames are also stored privately. Cloudflare API and tunnel tokens are encrypted with an AES-GCM key held by Android Keystore. App backup and device transfer are disabled.</p>
-    <h2>Cloudflare configuration traffic</h2>
-    <p>When you enable Cloudflare, Pocket Server sends the Account ID, Zone ID, API token, tunnel configuration, and requested DNS hostnames to Cloudflare’s API. The app creates a dedicated tunnel and manages only CNAME records that target that tunnel. It refuses to overwrite a conflicting DNS record.</p>
-    <h2>Removing access</h2>
-    <p>Stop the server to end network access immediately. Clear the app’s storage or uninstall it to remove stored settings and Android’s persisted folder permission.</p>
+
+    <p><a href="index.html">Return to Pocket Server</a></p>
   </main>
-  <footer class="site-footer"><div class="brand"><img src="assets/icon.svg" width="32" height="32" alt=""><span>Pocket Server</span></div><p>No Pocket Server account. No analytics. No tracking.</p><div><a href="index.html">Home</a><a href="downloads/pocket-server-latest.apk">APK</a></div></footer>
 </body>
 </html>
