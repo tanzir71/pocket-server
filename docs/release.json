@@ -1,20 +1,45 @@
 {
   "name": "Pocket Server",
-  "version": "1.1.0",
-  "versionCode": 2,
+  "version": "2.0.0",
   "minimumAndroid": "7.0",
-  "builtAtUtc": "2026-09-01T12:05:48Z",
-  "primary": "universal",
+  "builtAtUtc": "2026-12-05T14:06:48Z",
+  "primary": "arm64-v8a",
   "releasesUrl": "https://github.com/tanzir71/pocket-server/releases",
-  "sha256": "98601ed6de97bbc5ce2d8fce99d0dbb3434283be9b877fd59062dbbf85140f84",
-  "sizeBytes": 39278540,
   "assets": [
     {
+      "abi": "arm64-v8a",
+      "file": "pocket-server-2.0.0-arm64-v8a.apk",
+      "url": "https://github.com/tanzir71/pocket-server/releases/download/v2.0.0/pocket-server-2.0.0-arm64-v8a.apk",
+      "sizeBytes": 11979859,
+      "sha256": "6e3f481749910f8cabd8998fff32b7adac9cdd3477c86a712ba3ef8610778a27"
+    },
+    {
+      "abi": "armeabi-v7a",
+      "file": "pocket-server-2.0.0-armeabi-v7a.apk",
+      "url": "https://github.com/tanzir71/pocket-server/releases/download/v2.0.0/pocket-server-2.0.0-armeabi-v7a.apk",
+      "sizeBytes": 12341903,
+      "sha256": "34575a69c9e1800bef0fe03084969706b22730bfe11b2faf3f0e43e5c0824b7a"
+    },
+    {
+      "abi": "x86_64",
+      "file": "pocket-server-2.0.0-x86_64.apk",
+      "url": "https://github.com/tanzir71/pocket-server/releases/download/v2.0.0/pocket-server-2.0.0-x86_64.apk",
+      "sizeBytes": 12974057,
+      "sha256": "d61b022606bfc2f0adffa6a16d76435466a2a795766344896897be1dc3602af8"
+    },
+    {
+      "abi": "x86",
+      "file": "pocket-server-2.0.0-x86.apk",
+      "url": "https://github.com/tanzir71/pocket-server/releases/download/v2.0.0/pocket-server-2.0.0-x86.apk",
+      "sizeBytes": 12544599,
+      "sha256": "1f7c4d49807d170278e8f14da2d560bf169748720b0aada5325b961c6e5a42d2"
+    },
+    {
       "abi": "universal",
-      "file": "pocket-server-v1.1.0.apk",
-      "url": "https://github.com/tanzir71/pocket-server/releases/download/v1.1.0/pocket-server-v1.1.0.apk",
-      "sizeBytes": 39278540,
-      "sha256": "98601ed6de97bbc5ce2d8fce99d0dbb3434283be9b877fd59062dbbf85140f84"
+      "file": "pocket-server-2.0.0-universal.apk",
+      "url": "https://github.com/tanzir71/pocket-server/releases/download/v2.0.0/pocket-server-2.0.0-universal.apk",
+      "sizeBytes": 41970697,
+      "sha256": "995b24e0e44513ef5778c8b0b500cbb605216337b6c5f5c2bc786f318d3cc439"
     }
   ]
 }
