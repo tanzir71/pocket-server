@@ -103,6 +103,11 @@
         </provider>
 
         <service
+            android:name=".functions.IsolatedFunctionService"
+            android:exported="false"
+            android:isolatedProcess="true" />
+
+        <service
             android:name=".ServerService"
             android:exported="false"
             android:foregroundServiceType="specialUse"

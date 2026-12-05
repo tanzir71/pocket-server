@@ -13,7 +13,7 @@ Update this at the end of every milestone, and commit it in the same commit as t
 | M5b Website hosting | done | m5b | Implemented single loopback host-routed listener (8090), WebsiteHandler (clean URLs, SPA fallback, nearest 404.html, _headers/_redirects, precompressed .br/.gz, strong ETags, stale-friendly Cache-Control), ReleaseManager (atomic site.json, zip/dir import, diff, rollback, retention), FormHandler + AndroidFormStore (SQLite, honeypot, rate/size limits, CSV export), DeployController (6-digit codes, Bearer tokens, preview noindex), W4 deploy page, GitHubPoller, Cloudflare cache rule/purge/analytics/page-rule fallback, screens 04b/05b/10/SiteSettings, and full JVM test suite (M5bWebsiteHostingTest with sqlite-jdbc); all checks & lint green. |
 | M6 Release and landing | done with blockers | m6 | Added ABI splits & versionCodes 2000-2004 in app/build.gradle (arm64-v8a release APK is 12 MB < 15 MB with single libcloudflared.so), completed THIRD_PARTY_NOTICES.md (Apache-2.0, ZXing, Lucide ISC, Archivo & JetBrains Mono SIL OFL 1.1), rebuilt docs/ landing page (39 KB total + 87 KB self-hosted fonts), privacy.html v2, and README.md. Unsigned v2.0.0 not published and docs/release.json kept on 1.1.0 pending signing key restoration. |
 | M7 Extras (optional) | done | m7 | Implemented WebDAV at /_ps/dav/ (OPTIONS, PROPFIND Depth 0/1, GET, HEAD, Basic auth challenge strictly under /_ps/dav/, plus PUT/MKCOL when uploads on and DELETE/MOVE when modify on), localhost app forwarding (LocalProxyHandler for Termux/local apps behind auth & tunnel), read-only /llms.txt agent access, Fastlane metadata for IzzyOnDroid, and M7ExtrasTest; all checks & lint green. |
-| M8 Functions (optional) | not started | | |
+| M8 Functions (optional) | done | m8 | Implemented Workers-style functions/*.js runtime on QuickJS-ng v0.18.0 (MIT) compiled via CMake/NDK into libpsquickjs.so inside android:isolatedProcess IsolatedFunctionService, with Binder IPC bridge (FunctionIpc, FunctionHostBridge, AndroidScopedDb) exposing env.DB (10 MB cap), env.KV, env.FORMS, env.notify, 50 ms CPU interrupt + wall watchdog, 64 MB memory limit, FunctionRouter, M8-FUNCTIONS.md design note, and M8FunctionsTest; arm64-v8a release APK remains 12 MB (< 15 MB). |
 
 Use these status values:
 
@@ -40,6 +40,7 @@ List anything that can only be confirmed on a real phone, with what to check and
 - Does Cloudflare forward the original `Host` header through the tunnel to the single website listener? Expected: `/_ps/health` echoes the public hostname.
 - Does the free-plan Cache Rule make HTML cacheable (`CF-Cache-Status: HIT` on the second request), or is the Page Rule fallback needed?
 - What does Cloudflare serve for a cached website while the tunnel is down (error 1033 or stale content)?
+- End-to-end QuickJS-ng `functions/*.js` execution inside `IsolatedFunctionService` (`android:isolatedProcess="true"`) on a real device, verifying Binder IPC to `env.DB`, `env.KV`, `env.FORMS`, `env.notify`, and 50 ms CPU interrupt termination.
 
 ## Decisions taken without the owner
 

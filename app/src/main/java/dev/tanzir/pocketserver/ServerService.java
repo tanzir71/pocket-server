@@ -49,6 +49,10 @@ import dev.tanzir.pocketserver.http.UploadHandler;
 import dev.tanzir.pocketserver.service.HealthMonitor;
 import dev.tanzir.pocketserver.service.RouteMonitor;
 import dev.tanzir.pocketserver.service.UptimeLog;
+import dev.tanzir.pocketserver.functions.AndroidScopedDb;
+import dev.tanzir.pocketserver.functions.FunctionExecutor;
+import dev.tanzir.pocketserver.functions.FunctionHostBridge;
+import dev.tanzir.pocketserver.functions.IsolatedFunctionClient;
 import dev.tanzir.pocketserver.website.AndroidFormStore;
 import dev.tanzir.pocketserver.website.DeployController;
 import dev.tanzir.pocketserver.website.FormHandler;
@@ -92,6 +96,8 @@ public final class ServerService extends Service {
     private QuickTunnel quickTunnel;
     private HostRoutedListener hostRoutedListener;
     private AndroidFormStore formStore;
+    private FunctionExecutor functionExecutor;
+    private final Map<String, AndroidScopedDb> scopedDbs = new ConcurrentHashMap<>();
     private HealthMonitor healthMonitor;
     private UptimeLog uptimeLog;
     private ConnectivityManager connectivityManager;
@@ -231,6 +237,7 @@ public final class ServerService extends Service {
         cloudflareConnector = new CloudflareConnector(this);
         quickTunnel = new QuickTunnel(this);
         formStore = new AndroidFormStore(this);
+        functionExecutor = new FunctionExecutor(new IsolatedFunctionClient(this));
         uptimeLog = new UptimeLog(getFilesDir());
 
         long bootTimeMs = System.currentTimeMillis() - SystemClock.elapsedRealtime();
@@ -465,6 +472,12 @@ public final class ServerService extends Service {
                         notifyWebsitePublished(this, cur != null ? cur : share, relNum, diff, sourceLabel, isRollback);
                     });
                     WebsiteExtension ext = new WebsiteExtension(wh, fh, dc);
+                    ext.enableFunctions(rm, functionExecutor, () -> {
+                        AndroidScopedDb db = scopedDbs.computeIfAbsent(share.id,
+                                k -> new AndroidScopedDb(new File(new File(getFilesDir(), "sites/" + k), "site.db")));
+                        return new FunctionHostBridge(share.id, db, formStore,
+                                (sid, msg) -> postMessageNotification(sid, share.name + ": " + msg));
+                    });
                     router.setExtensionHandler(ext);
                     activeWebsites.put(share.id, ext);
                 }
@@ -874,6 +887,8 @@ public final class ServerService extends Service {
             hostRoutedListener = null;
         }
         if (formStore != null) formStore.close();
+        for (AndroidScopedDb db : scopedDbs.values()) db.close();
+        scopedDbs.clear();
         if (cloudflareConnector != null) cloudflareConnector.stop();
         if (quickTunnel != null) quickTunnel.stop();
         if (healthMonitor != null) healthMonitor.stop();
