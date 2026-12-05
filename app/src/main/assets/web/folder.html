@@ -7,35 +7,135 @@
   <title>{{shareName}}</title>
   <link rel="stylesheet" href="{{staticBase}}/app.css">
 </head>
-<body>
+<body data-page="folder"
+      data-share-id="{{shareId}}"
+      data-share-name="{{shareName}}"
+      data-owner="{{ownerShort}}"
+      data-path="{{currentPath}}"
+      data-folder-title="{{folderTitle}}"
+      data-static-base="{{staticBase}}"
+      data-default-view="{{defaultView}}"
+      data-sort="{{sort}}"
+      data-can-upload="{{canUpload}}"
+      data-can-modify="{{canModify}}"
+      data-total="{{totalCount}}">
   <header class="ps-header">
     <div class="ps-header-brand">
       <h1 class="ps-title-m">{{shareName}}</h1>
       <span class="ps-owner-meta">from {{ownerLabel}}</span>
     </div>
+    <div class="ps-header-right">
+      <div class="ps-search-wrap" id="ps-search-wrap">
+        <svg class="ps-ico" width="16" height="16" aria-hidden="true"><use href="{{staticBase}}/icons.svg#search"></use></svg>
+        <input class="ps-search-input" id="ps-search" type="search" placeholder="Search this share" aria-label="Search this share">
+        <button type="button" class="ps-btn ps-btn-quiet ps-search-toggle" id="ps-search-toggle" aria-label="Search">
+          <svg class="ps-ico" width="16" height="16" aria-hidden="true"><use href="{{staticBase}}/icons.svg#search"></use></svg>
+        </button>
+      </div>
+      {{{headerActions}}}
+    </div>
   </header>
+
   <div class="ps-toolbar">
     <nav class="ps-breadcrumbs" aria-label="Folder path">{{{breadcrumb}}}</nav>
-    <span class="ps-summary">{{summary}}</span>
+    <div class="ps-toolbar-right" id="ps-toolbar-default">
+      <span class="ps-caption" id="ps-summary">{{summary}}</span>
+      <button type="button" class="ps-btn ps-btn-quiet" id="ps-sort-btn">{{sortLabel}}</button>
+      <span class="ps-vdiv" aria-hidden="true"></span>
+      <div class="ps-view-toggle" role="group" aria-label="View mode">
+        <button type="button" class="ps-view-btn" id="ps-view-list" aria-label="List view" aria-pressed="true">
+          <svg width="16" height="16" aria-hidden="true"><use href="{{staticBase}}/icons.svg#list"></use></svg>
+        </button>
+        <button type="button" class="ps-view-btn" id="ps-view-grid" aria-label="Gallery view" aria-pressed="false">
+          <svg width="16" height="16" aria-hidden="true"><use href="{{staticBase}}/icons.svg#grid"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="ps-toolbar-right" id="ps-toolbar-selection" hidden>
+      <span class="ps-caption" id="ps-sel-summary"></span>
+      <button type="button" class="ps-btn ps-btn-primary" id="ps-sel-zip">
+        <svg class="ps-ico" width="16" height="16" aria-hidden="true"><use href="{{staticBase}}/icons.svg#download"></use></svg>
+        <span>Download as zip</span>
+      </button>
+      <button type="button" class="ps-btn ps-btn-quiet ps-btn-danger" id="ps-sel-delete" hidden>Delete</button>
+      <button type="button" class="ps-btn ps-btn-quiet" id="ps-sel-clear">Clear</button>
+    </div>
   </div>
-  <main class="ps-table-wrap">
-    <table class="ps-table">
+
+  <main class="ps-main" id="ps-main">
+    <table class="ps-table" id="ps-table">
       <thead>
         <tr>
+          <th scope="col" class="ps-check"><input type="checkbox" class="ps-cb" id="ps-select-all" aria-label="Select all"></th>
           <th scope="col">Name</th>
           <th scope="col" class="ps-kind">Kind</th>
           <th scope="col" class="ps-size">Size</th>
           <th scope="col" class="ps-mod">Modified</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="ps-tbody">
         {{{rows}}}
       </tbody>
     </table>
+
+    <div class="ps-grid" id="ps-grid" hidden></div>
+
+    <div class="ps-drop-overlay" id="ps-drop-overlay" hidden>
+      <svg width="24" height="24" aria-hidden="true"><use href="{{staticBase}}/icons.svg#upload"></use></svg>
+      <div class="ps-title-m">Drop to upload into {{folderTitle}}</div>
+      <div class="ps-caption">Folders keep their structure. Existing files are never replaced.</div>
+    </div>
   </main>
+
   <footer class="ps-footer">
-    <span>{{summary}}</span>
+    <span id="ps-showing">{{showing}}</span>
+    <div>{{{pager}}}</div>
     <span>Served by Pocket Server</span>
   </footer>
+
+  <input type="file" id="ps-file-input" multiple hidden>
+  <input type="file" id="ps-dir-input" webkitdirectory multiple hidden>
+
+  <section class="ps-upload-panel" id="ps-upload-panel" hidden aria-live="polite">
+    <div class="ps-up-head">
+      <div>
+        <div class="ps-label" id="ps-up-title">Uploading to {{folderTitle}}</div>
+        <div class="ps-caption" id="ps-up-sub"></div>
+      </div>
+      <button type="button" class="ps-btn ps-btn-quiet" id="ps-up-toggle">Hide</button>
+    </div>
+    <div class="ps-up-list" id="ps-up-list"></div>
+    <div class="ps-up-foot" id="ps-up-foot">
+      <button type="button" class="ps-btn ps-btn-quiet" id="ps-up-cancel">Cancel the rest</button>
+    </div>
+  </section>
+
+  <div class="ps-viewer" id="ps-viewer" hidden role="dialog" aria-modal="true" aria-label="File preview">
+    <div class="ps-viewer-bar">
+      <div class="ps-viewer-left">
+        <button type="button" class="ps-btn ps-btn-quiet" id="ps-viewer-close" aria-label="Close" style="color:#E6ECE9">
+          <svg width="18" height="18" aria-hidden="true"><use href="{{staticBase}}/icons.svg#x"></use></svg>
+        </button>
+        <span class="ps-label" id="ps-viewer-name" style="color:#E6ECE9;margin:0"></span>
+        <span class="ps-viewer-meta" id="ps-viewer-meta"></span>
+      </div>
+      <div class="ps-viewer-right">
+        <span class="ps-viewer-meta" id="ps-viewer-count"></span>
+        <a class="ps-btn ps-btn-secondary" id="ps-viewer-dl" href="#" download style="background:#161D1A;color:#E6ECE9;border-color:#2A3631">Download</a>
+      </div>
+    </div>
+    <div class="ps-viewer-stage" id="ps-viewer-stage">
+      <button type="button" class="ps-viewer-nav ps-viewer-prev" id="ps-viewer-prev" aria-label="Previous">
+        <svg width="18" height="18" aria-hidden="true"><use href="{{staticBase}}/icons.svg#chevron-left"></use></svg>
+      </button>
+      <div id="ps-viewer-media"></div>
+      <button type="button" class="ps-viewer-nav ps-viewer-next" id="ps-viewer-next" aria-label="Next">
+        <svg width="18" height="18" aria-hidden="true"><use href="{{staticBase}}/icons.svg#chevron-right"></use></svg>
+      </button>
+    </div>
+    <div class="ps-viewer-hint" id="ps-viewer-hint">Arrow keys to move between photos. Esc to close.</div>
+  </div>
+
+  <script src="{{staticBase}}/app.js" defer></script>
 </body>
 </html>

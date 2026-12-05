@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="ps-csrf" content="{{csrf}}">
+  <title>{{shareName}}</title>
+  <link rel="stylesheet" href="{{staticBase}}/app.css">
+</head>
+<body data-page="dropbox"
+      data-share-id="{{shareId}}"
+      data-share-name="{{shareName}}"
+      data-owner="{{owner}}"
+      data-path="/"
+      data-static-base="{{staticBase}}"
+      data-can-upload="true">
+  <main class="ps-shell-center">
+    <section class="ps-dropbox-col">
+      <div class="ps-caption">Drop box</div>
+      <h1 class="ps-display">Send files to {{owner}}</h1>
+      <p class="ps-body-s">Files go straight to {{ownerLabel}}. Others using this link can't see them.</p>
+
+      <div class="ps-drop-zone" id="ps-drop-zone" tabindex="0" role="button" aria-label="Drop files here or choose files">
+        <svg width="20" height="20" style="color:var(--ps-ink-muted);margin-bottom:8px" aria-hidden="true">
+          <use href="{{staticBase}}/icons.svg#upload"></use>
+        </svg>
+        <div>Drop files here</div>
+        <div style="margin-top:4px">
+          <button type="button" class="ps-drop-link" id="ps-choose-files">or choose files</button>
+        </div>
+      </div>
+      <p class="ps-field-helper">Large files go up in parts and resume if your connection drops.</p>
+
+      <input type="file" id="ps-file-input" multiple hidden>
+      <input type="file" id="ps-dir-input" webkitdirectory multiple hidden>
+
+      <section class="ps-dropbox-list" id="ps-dropbox-list" hidden aria-live="polite">
+        <div class="ps-dropbox-head">
+          <span>Uploads</span>
+          <span class="ps-caption" id="ps-up-sub"></span>
+        </div>
+        <div id="ps-up-list"></div>
+      </section>
+
+      {{{expiryBlock}}}
+    </section>
+
+    <footer class="ps-auth-footer">
+      <span class="ps-led-live" aria-hidden="true"></span>
+      <span>Served from an Android phone by Pocket Server</span>
+    </footer>
+  </main>
+
+  <script src="{{staticBase}}/app.js" defer></script>
+</body>
+</html>

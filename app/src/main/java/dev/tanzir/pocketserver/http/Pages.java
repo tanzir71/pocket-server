@@ -68,6 +68,24 @@ public final class Pages {
         return Response.ownHtml(410, html).header("Cache-Control", "no-store");
     }
 
+    public Response renderDropbox(ShareDescriptor share, String csrf, String expiryLine) {
+        String staticBase = "/_ps/static/v" + share.versionName;
+        String footerHtml = (expiryLine != null && !expiryLine.isEmpty())
+                ? "<p class=\"ps-dropbox-expiry\">" + htmlEscape(expiryLine) + "</p>"
+                : "";
+        String html = render("dropbox.html", Map.of(
+                "staticBase", staticBase,
+                "shareId", share.id,
+                "shareName", share.name,
+                "owner", share.ownerShort(),
+                "ownerLabel", share.ownerLabel(),
+                "csrf", csrf == null ? "" : csrf
+        ), Map.of(
+                "expiryBlock", footerHtml
+        ));
+        return Response.ownHtml(200, html).header("Cache-Control", "no-store");
+    }
+
     public Response renderSignIn(ShareDescriptor share, String nextPath, String errorMessage, boolean blocked) {
         String staticBase = "/_ps/static/v" + share.versionName;
         String safeNext = sanitizeNext(nextPath);

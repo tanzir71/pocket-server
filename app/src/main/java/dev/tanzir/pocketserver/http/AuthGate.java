@@ -66,6 +66,7 @@ public final class AuthGate {
     private final int pbkdf2Iterations;
     private final LinkedHashMap<String, Session> sessions = new LinkedHashMap<>();
     private final Map<String, RateState> rateStates = new ConcurrentHashMap<>();
+    private final Map<String, Integer> liveGuestDownloads = new ConcurrentHashMap<>();
     private volatile Listener listener;
 
     private static final class RateState {
@@ -210,6 +211,16 @@ public final class AuthGate {
                 .header("Cache-Control", "no-store");
     }
 
+    public void recordGuestDownload(String guestLinkId) {
+        if (guestLinkId == null || guestLinkId.isEmpty()) return;
+        liveGuestDownloads.merge(guestLinkId, 1, Integer::sum);
+        if (listener != null) listener.onGuestLinkDownload(guestLinkId);
+    }
+
+    private int totalDownloadsFor(ShareDescriptor.GuestLinkRecord rec) {
+        return rec.downloads() + liveGuestDownloads.getOrDefault(rec.id(), 0);
+    }
+
     public Response handleGuestLink(String rawToken, Request request, Pages pages) {
         if (isBlocked(request.clientIp)) {
             return pages.renderStandardError(share, 429).header("Retry-After", "900");
@@ -227,7 +238,7 @@ public final class AuthGate {
         }
         if (link.revoked()
                 || (link.expiresAt() != null && link.expiresAt() > 0 && now >= link.expiresAt())
-                || (link.maxDownloads() != null && link.maxDownloads() > 0 && link.downloads() >= link.maxDownloads())) {
+                || (link.maxDownloads() != null && link.maxDownloads() > 0 && totalDownloadsFor(link) >= link.maxDownloads())) {
             return pages.renderEnded(share);
         }
         String sessionToken = createSession(link.id(), link.uploadOnly());
@@ -313,11 +324,10 @@ public final class AuthGate {
             if (guestLinkId.equals(rec.id())) {
                 if (rec.revoked()) return false;
                 if (rec.expiresAt() != null && rec.expiresAt() > 0 && now >= rec.expiresAt()) return false;
-                if (rec.maxDownloads() != null && rec.maxDownloads() > 0 && rec.downloads() >= rec.maxDownloads()) return false;
+                if (rec.maxDownloads() != null && rec.maxDownloads() > 0 && totalDownloadsFor(rec) >= rec.maxDownloads()) return false;
                 return true;
             }
         }
-        // If listener manages dynamic guest links, check through listener if present
         return listener != null;
     }
 

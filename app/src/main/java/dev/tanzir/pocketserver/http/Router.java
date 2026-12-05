@@ -1,7 +1,12 @@
 package dev.tanzir.pocketserver.http;
 
+import java.io.File;
 import java.io.IOException;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
@@ -10,6 +15,9 @@ import java.util.function.Predicate;
  * Routes incoming HTTP requests for one share based on path, share kind, auth, and reach rules.
  */
 public final class Router {
+    private static final DateTimeFormatter EXPIRY_FMT =
+            DateTimeFormatter.ofPattern("d MMM", Locale.US).withZone(ZoneId.systemDefault());
+
     @FunctionalInterface
     public interface ExtensionHandler {
         Response handle(Request request, AuthGate.Session session, ShareDescriptor share,
@@ -20,33 +28,81 @@ public final class Router {
     private final ShareStorage storage;
     private final AuthGate authGate;
     private final Pages pages;
+    private final ActivityLog activityLog;
+    private final ListingHandler listingHandler;
+    private final UploadHandler uploadHandler;
+    private final ZipHandler zipHandler;
+    private final ThumbHandler thumbHandler;
+
     private volatile Predicate<Request> reachPredicate = req -> true;
     private volatile BooleanSupplier hotSupplier = () -> false;
     private volatile FileHandler.DownloadCallback downloadCallback;
     private volatile ExtensionHandler extensionHandler;
+    private volatile GuestDownloadRecorder guestDownloadRecorder;
+
+    @FunctionalInterface
+    public interface GuestDownloadRecorder {
+        void onGuestDownload(String guestLinkId);
+    }
 
     public Router(ShareDescriptor share, ShareStorage storage, AuthGate authGate, Pages pages) {
+        this(share, storage, authGate, pages, null, null, null);
+    }
+
+    public Router(ShareDescriptor share, ShareStorage storage, AuthGate authGate, Pages pages,
+                  File activityDir, File uploadsStateFile, File cacheDir) {
         this.share = share;
         this.storage = storage;
         this.authGate = authGate;
         this.pages = pages;
+        this.activityLog = new ActivityLog(activityDir, share.id);
+        this.listingHandler = new ListingHandler(share, storage);
+        this.uploadHandler = new UploadHandler(share, storage, uploadsStateFile,
+                this.activityLog, this::isHot, System::currentTimeMillis);
+        this.uploadHandler.setListener(new UploadHandler.UploadListener() {
+            @Override
+            public void onUploadComplete(String shareId, String finalName, String finalPath, Request request) {
+            }
+
+            @Override
+            public void onStorageMutated() {
+                listingHandler.invalidateSearchIndex();
+            }
+        });
+        this.zipHandler = new ZipHandler(share, storage, this.activityLog, this::isHot);
+        this.thumbHandler = new ThumbHandler(share, storage, cacheDir);
+
+        this.authGate.setListener(new AuthGate.Listener() {
+            @Override
+            public void onBlocked(String maskedIp, Request request) {
+                activityLog.recordBlocked(maskedIp, request);
+            }
+
+            @Override
+            public void onGuestLinkUsed(String guestLinkId, String label, Request request) {
+                activityLog.recordGuestLinkUsed(label, request);
+            }
+
+            @Override
+            public void onGuestLinkDownload(String guestLinkId) {
+                GuestDownloadRecorder r = guestDownloadRecorder;
+                if (r != null) r.onGuestDownload(guestLinkId);
+            }
+
+            @Override
+            public ShareDescriptor.GuestLinkRecord findGuestLinkByHash(String tokenHash) {
+                return null;
+            }
+        });
     }
 
-    public ShareDescriptor share() {
-        return share;
-    }
-
-    public ShareStorage storage() {
-        return storage;
-    }
-
-    public AuthGate authGate() {
-        return authGate;
-    }
-
-    public Pages pages() {
-        return pages;
-    }
+    public ShareDescriptor share() { return share; }
+    public ShareStorage storage() { return storage; }
+    public AuthGate authGate() { return authGate; }
+    public Pages pages() { return pages; }
+    public ActivityLog activityLog() { return activityLog; }
+    public UploadHandler uploadHandler() { return uploadHandler; }
+    public ListingHandler listingHandler() { return listingHandler; }
 
     public void setReachPredicate(Predicate<Request> predicate) {
         this.reachPredicate = predicate == null ? req -> true : predicate;
@@ -58,6 +114,10 @@ public final class Router {
 
     public void setDownloadCallback(FileHandler.DownloadCallback callback) {
         this.downloadCallback = callback;
+    }
+
+    public void setGuestDownloadRecorder(GuestDownloadRecorder recorder) {
+        this.guestDownloadRecorder = recorder;
     }
 
     public void setExtensionHandler(ExtensionHandler handler) {
@@ -140,7 +200,15 @@ public final class Router {
             return authGate.handleGuestLink(segments.get(1), request, pages);
         }
 
-        // 6. Authentication gate
+        // 6. Extension routes that handle their own auth (e.g. Website deploy & forms in M5b)
+        if (extensionHandler != null && share.kind == ShareKind.WEBSITE
+                && (normalizedPath.startsWith("/_ps/forms/") || normalizedPath.startsWith("/_ps/deploy")
+                || normalizedPath.startsWith("/_ps/preview/"))) {
+            Response ext = extensionHandler.handle(request, null, share, storage, pages);
+            if (ext != null) return ext;
+        }
+
+        // 7. Authentication gate
         AuthGate.Session session = authGate.authenticate(request);
         if (session == null) {
             if (authGate.isBlocked(request.clientIp)) {
@@ -154,7 +222,7 @@ public final class Router {
             return pages.renderSignIn(share, request.rawTarget, null, false);
         }
 
-        // 7. CSRF check on all state-changing methods (POST, PATCH, DELETE)
+        // 8. CSRF check on all state-changing methods (POST, PATCH, DELETE, PUT)
         if (isStateChanging(request.method) && !authGate.verifyCsrf(request, session)) {
             return pages.renderStandardError(share, 403);
         }
@@ -163,15 +231,41 @@ public final class Router {
             return authGate.handleLogout(request);
         }
 
-        // 8. Extension handlers (M2 uploads, zip, thumbs, list/search API, M5b forms/deploy)
+        // 9. Built-in /_ps/* file feature routes
+        if ("/_ps/upload".equals(normalizedPath) || normalizedPath.startsWith("/_ps/upload/")) {
+            return uploadHandler.handle(normalizedPath, request, session, pages);
+        }
+        if ("/_ps/zip".equals(normalizedPath)) {
+            return zipHandler.handle(request, session, pages);
+        }
+        if ("/_ps/thumb".equals(normalizedPath)) {
+            return thumbHandler.handle(request, session, pages);
+        }
+        if ("/_ps/api/list".equals(normalizedPath) && "GET".equalsIgnoreCase(request.method)) {
+            return listingHandler.handleJsonList(request, session, pages);
+        }
+        if ("/_ps/api/search".equals(normalizedPath) && "GET".equalsIgnoreCase(request.method)) {
+            return listingHandler.handleSearch(request, session, pages);
+        }
+        if ("/_ps/api/mkdir".equals(normalizedPath) && "POST".equalsIgnoreCase(request.method)) {
+            return listingHandler.handleMkdir(request, session, pages);
+        }
+        if ("/_ps/api/rename".equals(normalizedPath) && "POST".equalsIgnoreCase(request.method)) {
+            return listingHandler.handleRename(request, session, pages);
+        }
+        if ("/_ps/api/delete".equals(normalizedPath) && "POST".equalsIgnoreCase(request.method)) {
+            return listingHandler.handleDelete(request, session, pages);
+        }
+
+        // 10. Extension handlers (M5b/M7)
         if (extensionHandler != null) {
             Response ext = extensionHandler.handle(request, session, share, storage, pages);
             if (ext != null) return ext;
         }
 
-        // 9. Kind-specific core routes
+        // 11. Kind-specific core routes
         return switch (share.kind) {
-            case DROPBOX -> handleDropbox(normalizedPath, request);
+            case DROPBOX -> handleDropbox(normalizedPath, request, session);
             case WEBSITE -> handleWebsite(normalizedPath, request, session);
             case FOLDER -> handleFolder(rawPath, normalizedPath, request, session);
         };
@@ -181,7 +275,6 @@ public final class Router {
         if (!"GET".equalsIgnoreCase(request.method) && !"HEAD".equalsIgnoreCase(request.method)) {
             return pages.renderError(share, 405, "405", "Method not allowed.");
         }
-        // Format: /_ps/static/v<ver>/<rest>
         String prefix = "/_ps/static/";
         String rest = normalizedPath.substring(prefix.length());
         int slash = rest.indexOf('/');
@@ -205,7 +298,10 @@ public final class Router {
             return pages.renderError(share, 405, "405", "Method not allowed.");
         }
         if (session.uploadOnly) {
-            // Upload-only guest sessions see dropbox (handled by M2 extension or fallback)
+            if ("/".equals(normalizedPath)) {
+                activityLog.recordOpen(request, session);
+                return pages.renderDropbox(share, session.csrf, expiryLine());
+            }
             return pages.renderStandardError(share, 404);
         }
         if (normalizedPath.startsWith("/_ps/")) {
@@ -222,13 +318,24 @@ public final class Router {
                 if (!request.queryString.isEmpty()) target += "?" + request.queryString;
                 return Response.redirect(301, target);
             }
-            return ListingHandler.renderFolder(share, storage, normalizedPath, request, session, pages);
+            activityLog.recordOpen(request, session);
+            return listingHandler.renderFolder(normalizedPath, request, session, pages);
         }
-        return FileHandler.serveFile(share, storage, entry, request, session, downloadCallback);
+        return FileHandler.serveFile(share, storage, entry, request, session, (e, req, sess) -> {
+            activityLog.recordDownload(e.name(), req);
+            if (sess != null && sess.guestLinkId != null) {
+                authGate.recordGuestDownload(sess.guestLinkId);
+            }
+            FileHandler.DownloadCallback cb = downloadCallback;
+            if (cb != null) cb.onComplete(e, req, sess);
+        });
     }
 
-    private Response handleDropbox(String normalizedPath, Request request) {
-        // Dropbox never lists or serves files
+    private Response handleDropbox(String normalizedPath, Request request, AuthGate.Session session) {
+        if ("/".equals(normalizedPath) && ("GET".equalsIgnoreCase(request.method) || "HEAD".equalsIgnoreCase(request.method))) {
+            activityLog.recordOpen(request, session);
+            return pages.renderDropbox(share, session != null ? session.csrf : "", expiryLine());
+        }
         return pages.renderStandardError(share, 404);
     }
 
@@ -257,6 +364,11 @@ public final class Router {
             return pages.renderStandardError(share, 404);
         }
         return FileHandler.serveFile(share, storage, entry, request, session, downloadCallback);
+    }
+
+    private String expiryLine() {
+        if (share.expiresAt == null || share.expiresAt <= 0) return "";
+        return "This link works until " + EXPIRY_FMT.format(Instant.ofEpochMilli(share.expiresAt)) + ".";
     }
 
     private static boolean isStateChanging(String method) {

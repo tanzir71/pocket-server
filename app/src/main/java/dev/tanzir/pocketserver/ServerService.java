@@ -159,9 +159,13 @@ public final class ServerService extends Service {
                         site.uploadsAllowed, false);
                 SafStorage storage = new SafStorage(this, treeUri, site.folderName);
                 File sessionsDir = new File(getFilesDir(), "sessions");
+                File activityDir = new File(getFilesDir(), "activity");
+                File uploadsState = new File(getFilesDir(), "uploads.json");
                 AuthGate authGate = new AuthGate(descriptor, sessionsDir);
                 Pages pages = new Pages(AssetProvider.forAndroid(this));
-                Router router = new Router(descriptor, storage, authGate, pages);
+                Router router = new Router(descriptor, storage, authGate, pages,
+                        activityDir, uploadsState, getCacheDir());
+                router.uploadHandler().cleanupStale();
                 HttpServer server = new HttpServer(site.port, router);
                 server.start();
                 runningSites.put(site.id, new RunningSite(site, server));
