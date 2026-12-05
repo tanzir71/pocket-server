@@ -387,13 +387,18 @@ public final class ServerService extends Service {
         for (ShareConfig share : desiredShares) {
             if (share.paused || runningShares.containsKey(share.id)) continue;
             try {
-                Uri treeUri = Uri.parse(share.treeUri);
-                DocumentFile root = DocumentFile.fromTreeUri(this, treeUri);
-                if (root == null || !root.exists() || !root.isDirectory()) {
-                    throw new IllegalStateException("Folder access was lost. Edit the share and pick its folder again.");
+                Uri treeUri = share.treeUri.isEmpty() ? null : Uri.parse(share.treeUri);
+                dev.tanzir.pocketserver.http.ShareStorage storage;
+                if (share.forwardLocalPort >= 1024 && treeUri == null) {
+                    storage = new dev.tanzir.pocketserver.http.FileStorage(new File(getCacheDir(), "proxy_" + share.id));
+                } else {
+                    DocumentFile root = treeUri == null ? null : DocumentFile.fromTreeUri(this, treeUri);
+                    if (root == null || !root.exists() || !root.isDirectory()) {
+                        throw new IllegalStateException("Folder access was lost. Edit the share and pick its folder again.");
+                    }
+                    storage = new SafStorage(this, treeUri, share.folderLabel);
                 }
                 ShareDescriptor descriptor = share.toDescriptor(ownerName, BuildConfig.VERSION_NAME);
-                SafStorage storage = new SafStorage(this, treeUri, share.folderLabel);
                 AuthGate authGate = new AuthGate(descriptor, sessionsDir);
                 Router router = new Router(descriptor, storage, authGate, pages,
                         activityDir, uploadsState, getCacheDir());

@@ -74,6 +74,8 @@ public final class ShareEditorActivity extends AppCompatActivity {
     private ToggleRowView toggleExpires;
     private View advancedGroup;
     private EditText portInput;
+    private EditText forwardPortInput;
+    private ToggleRowView toggleAgentAccess;
 
     private TextView stepCounterText;
     private MaterialButton primaryBtn;
@@ -187,6 +189,8 @@ public final class ShareEditorActivity extends AppCompatActivity {
         toggleExpires = findViewById(R.id.toggleExpires);
         advancedGroup = findViewById(R.id.advancedGroup);
         portInput = findViewById(R.id.portInput);
+        forwardPortInput = findViewById(R.id.forwardPortInput);
+        toggleAgentAccess = findViewById(R.id.toggleAgentAccess);
 
         stepCounterText = findViewById(R.id.stepCounterText);
         primaryBtn = findViewById(R.id.editorPrimaryBtn);
@@ -228,6 +232,7 @@ public final class ShareEditorActivity extends AppCompatActivity {
         toggleUploads.bind(getString(R.string.toggle_uploads), getString(R.string.toggle_uploads_helper), false);
         toggleModify.bind(getString(R.string.toggle_modify), getString(R.string.toggle_modify_helper), false);
         toggleExpires.bind(getString(R.string.toggle_expires), getString(R.string.toggle_expires_helper), false);
+        toggleAgentAccess.bind("Agent access (llms.txt)", "Expose a read-only /llms.txt summary behind this share's auth.", false);
 
         toggleUploads.setOnCheckedChangeListener((b, isChecked) -> {
             if (editMode && selectedKind == ShareKind.FOLDER) {
@@ -272,6 +277,8 @@ public final class ShareEditorActivity extends AppCompatActivity {
         nameInput.setText(s.name);
         hostnameInput.setText(s.hostname);
         portInput.setText(String.valueOf(s.port));
+        forwardPortInput.setText(s.forwardLocalPort >= 1024 ? String.valueOf(s.forwardLocalPort) : "");
+        toggleAgentAccess.setChecked(s.agentAccess);
         togglePassword.setChecked(s.passwordOn);
         toggleForms.setChecked(s.formsEnabled);
         toggleUploads.setChecked(s.allowUploads);
@@ -515,6 +522,18 @@ public final class ShareEditorActivity extends AppCompatActivity {
                 if (p >= 1024 && p <= 65535) b.port = p;
             } catch (NumberFormatException ignored) {
             }
+            String fwdRaw = forwardPortInput.getText().toString().trim();
+            if (fwdRaw.isEmpty()) {
+                b.forwardLocalPort = 0;
+            } else {
+                try {
+                    int fp = Integer.parseInt(fwdRaw);
+                    b.forwardLocalPort = (fp >= 1024 && fp <= 65535) ? fp : 0;
+                } catch (NumberFormatException ignored) {
+                    b.forwardLocalPort = 0;
+                }
+            }
+            b.agentAccess = toggleAgentAccess.isChecked();
         }
 
         boolean wantPassword = togglePassword.isChecked();

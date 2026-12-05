@@ -50,6 +50,8 @@ public final class ShareConfig {
     public final String githubFolder;
     public final boolean githubAutoPublish;
     public final boolean hasVideoWarning;
+    public final boolean agentAccess;
+    public final int forwardLocalPort;
 
     public ShareConfig(
             String id,
@@ -85,6 +87,50 @@ public final class ShareConfig {
             boolean githubAutoPublish,
             boolean hasVideoWarning
     ) {
+        this(id, kind, name, treeUri, folderLabel, port, reach, publicMode, hostname,
+                passwordOn, passwordSecretRef, pwHash, pwSalt, allowUploads, allowModify,
+                expiresAt, paused, createdAt, passwordChangedAt, guestLinks, contentMode,
+                formsEnabled, cleanUrls, spaMode, releasesToKeep, internetDeploys,
+                deployTokenHash, githubRepo, githubBranch, githubFolder, githubAutoPublish,
+                hasVideoWarning, false, 0);
+    }
+
+    public ShareConfig(
+            String id,
+            ShareKind kind,
+            String name,
+            String treeUri,
+            String folderLabel,
+            int port,
+            Reach reach,
+            PublicMode publicMode,
+            String hostname,
+            boolean passwordOn,
+            String passwordSecretRef,
+            String pwHash,
+            String pwSalt,
+            boolean allowUploads,
+            boolean allowModify,
+            Long expiresAt,
+            boolean paused,
+            long createdAt,
+            long passwordChangedAt,
+            List<GuestLink> guestLinks,
+            String contentMode,
+            boolean formsEnabled,
+            boolean cleanUrls,
+            boolean spaMode,
+            int releasesToKeep,
+            boolean internetDeploys,
+            String deployTokenHash,
+            String githubRepo,
+            String githubBranch,
+            String githubFolder,
+            boolean githubAutoPublish,
+            boolean hasVideoWarning,
+            boolean agentAccess,
+            int forwardLocalPort
+    ) {
         this.id = id;
         this.kind = kind == null ? ShareKind.FOLDER : kind;
         this.name = name == null ? "" : name.trim();
@@ -117,6 +163,8 @@ public final class ShareConfig {
         this.githubFolder = githubFolder == null || githubFolder.isBlank() ? "/" : githubFolder.trim();
         this.githubAutoPublish = githubAutoPublish;
         this.hasVideoWarning = hasVideoWarning;
+        this.agentAccess = agentAccess;
+        this.forwardLocalPort = (forwardLocalPort >= 1024 && forwardLocalPort <= 65535) ? forwardLocalPort : 0;
     }
 
     public boolean isPublicDomain() {
@@ -170,6 +218,8 @@ public final class ShareConfig {
                 && spaMode == other.spaMode
                 && internetDeploys == other.internetDeploys
                 && Objects.equals(deployTokenHash, other.deployTokenHash)
+                && agentAccess == other.agentAccess
+                && forwardLocalPort == other.forwardLocalPort
                 && guestLinks.size() == other.guestLinks.size();
     }
 
@@ -180,7 +230,8 @@ public final class ShareConfig {
                 id, kind, name, ownerName,
                 passwordOn, pwSalt, pwHash,
                 allowUploads, allowModify, expiresAt, versionName,
-                hostname, formsEnabled, cleanUrls, spaMode, records
+                hostname, formsEnabled, cleanUrls, spaMode, records,
+                agentAccess, forwardLocalPort
         );
     }
 
@@ -230,6 +281,8 @@ public final class ShareConfig {
         m.put("githubFolder", githubFolder);
         m.put("githubAutoPublish", githubAutoPublish);
         m.put("hasVideoWarning", hasVideoWarning);
+        m.put("agentAccess", agentAccess);
+        m.put("forwardLocalPort", forwardLocalPort);
         return m;
     }
 
@@ -283,7 +336,9 @@ public final class ShareConfig {
                 MiniJson.optString(m, "githubBranch", "main"),
                 MiniJson.optString(m, "githubFolder", "/"),
                 MiniJson.optBoolean(m, "githubAutoPublish", true),
-                MiniJson.optBoolean(m, "hasVideoWarning", false)
+                MiniJson.optBoolean(m, "hasVideoWarning", false),
+                MiniJson.optBoolean(m, "agentAccess", false),
+                MiniJson.optInt(m, "forwardLocalPort", 0)
         );
     }
 
@@ -351,6 +406,8 @@ public final class ShareConfig {
         public String githubFolder = "/";
         public boolean githubAutoPublish = true;
         public boolean hasVideoWarning = false;
+        public boolean agentAccess = false;
+        public int forwardLocalPort = 0;
 
         public Builder(String id) {
             this.id = id;
@@ -390,6 +447,8 @@ public final class ShareConfig {
             this.githubFolder = src.githubFolder;
             this.githubAutoPublish = src.githubAutoPublish;
             this.hasVideoWarning = src.hasVideoWarning;
+            this.agentAccess = src.agentAccess;
+            this.forwardLocalPort = src.forwardLocalPort;
         }
 
         public ShareConfig build() {
@@ -399,7 +458,7 @@ public final class ShareConfig {
                     expiresAt, paused, createdAt, passwordChangedAt, guestLinks, contentMode,
                     formsEnabled, cleanUrls, spaMode, releasesToKeep, internetDeploys,
                     deployTokenHash, githubRepo, githubBranch, githubFolder, githubAutoPublish,
-                    hasVideoWarning
+                    hasVideoWarning, agentAccess, forwardLocalPort
             );
         }
     }

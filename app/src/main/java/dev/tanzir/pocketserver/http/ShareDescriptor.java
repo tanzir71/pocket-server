@@ -23,6 +23,8 @@ public final class ShareDescriptor {
     public final boolean cleanUrls;
     public final boolean spaMode;
     public final List<GuestLinkRecord> guestLinks;
+    public final boolean agentAccess;
+    public final int forwardLocalPort;
 
     public record GuestLinkRecord(
             String id,
@@ -53,6 +55,31 @@ public final class ShareDescriptor {
             boolean spaMode,
             List<GuestLinkRecord> guestLinks
     ) {
+        this(id, kind, name, ownerName, passwordEnabled, passwordSalt, passwordHash,
+                allowUploads, allowModify, expiresAt, versionName, hostname,
+                formsEnabled, cleanUrls, spaMode, guestLinks, false, 0);
+    }
+
+    public ShareDescriptor(
+            String id,
+            ShareKind kind,
+            String name,
+            String ownerName,
+            boolean passwordEnabled,
+            String passwordSalt,
+            String passwordHash,
+            boolean allowUploads,
+            boolean allowModify,
+            Long expiresAt,
+            String versionName,
+            String hostname,
+            boolean formsEnabled,
+            boolean cleanUrls,
+            boolean spaMode,
+            List<GuestLinkRecord> guestLinks,
+            boolean agentAccess,
+            int forwardLocalPort
+    ) {
         this.id = id;
         this.kind = kind == null ? ShareKind.FOLDER : kind;
         this.name = name == null || name.isBlank() ? "Share" : name.trim();
@@ -69,6 +96,8 @@ public final class ShareDescriptor {
         this.cleanUrls = cleanUrls;
         this.spaMode = spaMode;
         this.guestLinks = guestLinks == null ? Collections.emptyList() : List.copyOf(guestLinks);
+        this.agentAccess = agentAccess;
+        this.forwardLocalPort = forwardLocalPort;
     }
 
     public String shareId8() {

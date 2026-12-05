@@ -33,6 +33,7 @@ public final class Router {
     private final UploadHandler uploadHandler;
     private final ZipHandler zipHandler;
     private final ThumbHandler thumbHandler;
+    private final WebDavHandler webDavHandler;
 
     private volatile Predicate<Request> reachPredicate = req -> true;
     private volatile BooleanSupplier hotSupplier = () -> false;
@@ -71,6 +72,7 @@ public final class Router {
         });
         this.zipHandler = new ZipHandler(share, storage, this.activityLog, this::isHot);
         this.thumbHandler = new ThumbHandler(share, storage, cacheDir);
+        this.webDavHandler = new WebDavHandler(share, storage, authGate, this.activityLog);
 
         this.authGate.setListener(new AuthGate.Listener() {
             @Override
@@ -200,7 +202,12 @@ public final class Router {
             return authGate.handleGuestLink(segments.get(1), request, pages);
         }
 
-        // 6. Extension routes that handle their own auth (e.g. Website deploy & forms in M5b)
+        // 6. WebDAV (handles its own Basic auth challenge ONLY under /_ps/dav/)
+        if ("/_ps/dav".equals(normalizedPath) || normalizedPath.startsWith("/_ps/dav/")) {
+            return webDavHandler.handle(normalizedPath, request, pages);
+        }
+
+        // 6b. Extension routes that handle their own auth (e.g. Website deploy & forms in M5b)
         if (extensionHandler != null && share.kind == ShareKind.WEBSITE
                 && (normalizedPath.startsWith("/_ps/forms/") || normalizedPath.startsWith("/_ps/deploy")
                 || normalizedPath.startsWith("/_ps/preview/"))) {
@@ -222,13 +229,23 @@ public final class Router {
             return pages.renderSignIn(share, request.rawTarget, null, false);
         }
 
-        // 8. CSRF check on all state-changing methods (POST, PATCH, DELETE, PUT)
-        if (isStateChanging(request.method) && !authGate.verifyCsrf(request, session)) {
+        // 8. CSRF check on all state-changing methods (skip when forwarding to local app, which owns its own CSRF)
+        if (share.forwardLocalPort <= 0 && isStateChanging(request.method) && !authGate.verifyCsrf(request, session)) {
             return pages.renderStandardError(share, 403);
         }
 
         if ("/_ps/logout".equals(normalizedPath) && "POST".equalsIgnoreCase(request.method)) {
             return authGate.handleLogout(request);
+        }
+
+        // 8b. Agent access (/llms.txt) behind normal share auth, read-only, never exposes passwords
+        if (share.agentAccess && "/llms.txt".equals(normalizedPath)) {
+            return handleLlmsTxt(request);
+        }
+
+        // 8c. Localhost app forwarding (M7: Forward to an app on this phone)
+        if (share.forwardLocalPort >= 1024 && share.forwardLocalPort <= 65535) {
+            return LocalProxyHandler.forward(share.forwardLocalPort, request, share, pages);
         }
 
         // 9. Built-in /_ps/* file feature routes
@@ -364,6 +381,52 @@ public final class Router {
             return pages.renderStandardError(share, 404);
         }
         return FileHandler.serveFile(share, storage, entry, request, session, downloadCallback);
+    }
+
+    private Response handleLlmsTxt(Request request) {
+        if (!"GET".equalsIgnoreCase(request.method) && !"HEAD".equalsIgnoreCase(request.method)) {
+            return pages.renderError(share, 405, "405", "Method not allowed.");
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("# ").append(share.name).append("\n\n");
+        sb.append("> Served by Pocket Server (").append(share.kind.name().toLowerCase(Locale.ROOT)).append(" share).\n\n");
+        sb.append("## Read-only access\n");
+        if (share.kind == ShareKind.FOLDER) {
+            sb.append("- List directory JSON: GET /_ps/api/list?path=/&limit=200\n");
+            sb.append("- Search files JSON: GET /_ps/api/search?q=<term>\n");
+            sb.append("- Download file: GET /<path>\n");
+            sb.append("- WebDAV (read-only): /_ps/dav/\n");
+            if (storage != null) {
+                try {
+                    List<ShareStorage.Entry> top = storage.list("/");
+                    if (!top.isEmpty()) {
+                        sb.append("\n## Top-level entries\n");
+                        int max = Math.min(50, top.size());
+                        for (int i = 0; i < max; i++) {
+                            ShareStorage.Entry e = top.get(i);
+                            if (ListingHandler.isPartFile(e.name())) continue;
+                            sb.append("- ").append(e.name()).append(e.isDir() ? "/" : "").append("\n");
+                        }
+                    }
+                } catch (IOException ignored) {
+                }
+            }
+        } else if (share.kind == ShareKind.WEBSITE) {
+            sb.append("- Static website served at /\n");
+            if (share.formsEnabled) {
+                sb.append("- Form endpoint: POST /_ps/forms/<name>\n");
+            }
+        } else if (share.kind == ShareKind.DROPBOX) {
+            sb.append("- Upload-only drop box.\n");
+        }
+        byte[] data = sb.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        Response r = Response.bytes(200, "text/plain; charset=utf-8",
+                "HEAD".equalsIgnoreCase(request.method) ? new byte[0] : data)
+                .header("Cache-Control", "private, no-store");
+        if ("HEAD".equalsIgnoreCase(request.method)) {
+            r.header("Content-Length", String.valueOf(data.length));
+        }
+        return r;
     }
 
     private String expiryLine() {

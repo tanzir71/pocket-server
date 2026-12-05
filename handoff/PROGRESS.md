@@ -12,7 +12,7 @@ Update this at the end of every milestone, and commit it in the same commit as t
 | M5 Health | done | m5 | Implemented HealthMonitor (charge-limit inference, thermal hysteresis, slowdown hook), UptimeLog (heartbeats, gap cause classification, 30-day bars, RECOVERED events), BootReceiver, smart wake lock policy, notification channels, HealthFragment (08), UptimeBarsView, StandbyActivity (09), and JVM tests (HealthMonitorTest, UptimeLogTest); all checks & lint green. |
 | M5b Website hosting | done | m5b | Implemented single loopback host-routed listener (8090), WebsiteHandler (clean URLs, SPA fallback, nearest 404.html, _headers/_redirects, precompressed .br/.gz, strong ETags, stale-friendly Cache-Control), ReleaseManager (atomic site.json, zip/dir import, diff, rollback, retention), FormHandler + AndroidFormStore (SQLite, honeypot, rate/size limits, CSV export), DeployController (6-digit codes, Bearer tokens, preview noindex), W4 deploy page, GitHubPoller, Cloudflare cache rule/purge/analytics/page-rule fallback, screens 04b/05b/10/SiteSettings, and full JVM test suite (M5bWebsiteHostingTest with sqlite-jdbc); all checks & lint green. |
 | M6 Release and landing | done with blockers | m6 | Added ABI splits & versionCodes 2000-2004 in app/build.gradle (arm64-v8a release APK is 12 MB < 15 MB with single libcloudflared.so), completed THIRD_PARTY_NOTICES.md (Apache-2.0, ZXing, Lucide ISC, Archivo & JetBrains Mono SIL OFL 1.1), rebuilt docs/ landing page (39 KB total + 87 KB self-hosted fonts), privacy.html v2, and README.md. Unsigned v2.0.0 not published and docs/release.json kept on 1.1.0 pending signing key restoration. |
-| M7 Extras (optional) | not started | | |
+| M7 Extras (optional) | done | m7 | Implemented WebDAV at /_ps/dav/ (OPTIONS, PROPFIND Depth 0/1, GET, HEAD, Basic auth challenge strictly under /_ps/dav/, plus PUT/MKCOL when uploads on and DELETE/MOVE when modify on), localhost app forwarding (LocalProxyHandler for Termux/local apps behind auth & tunnel), read-only /llms.txt agent access, Fastlane metadata for IzzyOnDroid, and M7ExtrasTest; all checks & lint green. |
 | M8 Functions (optional) | not started | | |
 
 Use these status values:
@@ -57,3 +57,15 @@ Record any choice you made where this handoff left room, for example a theme nam
 - Keep the name "Pocket Server", which is also used by other Wi-Fi file-server apps on Google Play, or change the display name.
 - Keep or drop the "Quick address" feature, which Cloudflare describes as being for testing.
 - Licence: Apache-2.0 unless the owner says otherwise.
+
+## IzzyOnDroid submission draft
+
+Ready to paste into a new issue at https://gitlab.com/IzzyOnDroid/repo/-/issues once signed `v2.0.0` APKs are published on GitHub Releases:
+
+- **App Name:** Pocket Server
+- **Application ID:** `io.github.tanzir71.pocketserver`
+- **Source Code:** https://github.com/tanzir71/pocket-server
+- **Releases:** https://github.com/tanzir71/pocket-server/releases (per-ABI APKs + universal APK)
+- **Licence:** Apache-2.0 (`LICENSE`, `NOTICE`, `THIRD_PARTY_NOTICES.md`)
+- **Fastlane metadata:** `fastlane/metadata/android/en-US/` (screenshots to be added from a real phone before submission)
+- **Summary:** Turn a spare phone into a private file share, drop box or website host. No proprietary SDKs, no ads, no analytics, no Pocket Server cloud. Bundles open-source Apache-2.0 `cloudflared` (source & build script in `cloudflared-android/` and `scripts/build-cloudflared.sh`).

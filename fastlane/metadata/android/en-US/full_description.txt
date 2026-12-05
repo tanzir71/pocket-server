@@ -1,0 +1,18 @@
+Pocket Server turns a spare Android phone into a small, always-on server with no account and no hosting bill.
+
+Three jobs from one app:
+- Host a website on your own domain with clean URLs, instant rollbacks across the last ten releases, Cloudflare caching, and contact forms saved to an on-phone SQLite inbox.
+- Share folders to browse in any browser with instant video seeking, photo galleries, and multi-file zip downloads.
+- Run a drop box so clients or family can upload large files straight to your phone without seeing what anyone else sent.
+
+Choose how far each share travels:
+- This Wi-Fi: local network only, nothing to set up.
+- My devices: private access over Tailscale.
+- Anyone with the link: public HTTPS through your own domain on Cloudflare or a temporary quick address, without touching your router.
+
+Built to sit on a shelf:
+- Watches battery temperature and charge-limit state, slowing heavy transfers when the phone gets warm.
+- Restarts automatically after reboots and logs any downtime gaps.
+- Includes a low-brightness, drifting OLED standby screen.
+
+Private by default: only folders you pick are reachable, passwords and tokens are encrypted with Android Keystore, and Pocket Server runs no cloud service of its own.
